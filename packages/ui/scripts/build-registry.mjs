@@ -1,0 +1,60 @@
+// Packs components/<platform>/* into registry/<platform>/*.json, the format the CLI downloads.
+// A component is every file with its name: button.tsx, button.css.
+// npm packages and other Jasro components it needs are read from its imports.
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SERVICE_FILES = new Set(["index.json", "tsconfig.json", "css.d.ts"]);
+const PROVIDED = new Set(["react", "react-dom"]);
+const IMPORT = /^\s*(?:import|export)\s(?:[^;"']*?\sfrom\s+)?["']([^"']+)["']/gm;
+
+const fail = (message) => {
+  console.error(`✖ ${message}`);
+  process.exit(1);
+};
+const nameOf = (file) => path.basename(file).split(".")[0];
+const packageOf = (specifier) => specifier.split("/").slice(0, specifier.startsWith("@") ? 2 : 1).join("/");
+const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
+
+function build(platform) {
+  const from = path.join(root, "components", platform);
+  const to = path.join(root, "registry", platform);
+  const descriptions = JSON.parse(readFileSync(path.join(from, "index.json"), "utf8"));
+  const files = readdirSync(from).filter((file) => !SERVICE_FILES.has(file)).sort().reverse();
+
+  for (const file of files) {
+    if (!Object.hasOwn(descriptions, nameOf(file))) fail(`${platform}/${file}: add "${nameOf(file)}" to components/${platform}/index.json`);
+  }
+
+  rmSync(to, { recursive: true, force: true });
+  mkdirSync(to, { recursive: true });
+  for (const [name, description] of Object.entries(descriptions)) {
+    const own = files.filter((file) => nameOf(file) === name);
+    if (own.length === 0) fail(`components/${platform}/index.json lists "${name}", but there is no such file`);
+
+    const dependencies = new Set();
+    const components = new Set();
+    // Windows editors may save CRLF; users should get the same files either way.
+    const packed = own.map((file) => ({ path: file, content: readFileSync(path.join(from, file), "utf8").replaceAll("\r\n", "\n") }));
+    for (const { path: file, content } of packed) {
+      if (!/\.[jt]sx?$/.test(file)) continue;
+      for (const [, specifier] of content.matchAll(IMPORT)) {
+        if (!specifier.startsWith(".")) {
+          if (!PROVIDED.has(packageOf(specifier))) dependencies.add(packageOf(specifier));
+        } else if (nameOf(specifier) !== name) {
+          if (!Object.hasOwn(descriptions, nameOf(specifier))) fail(`${platform}/${file} imports "${specifier}", which is not a component`);
+          components.add(nameOf(specifier));
+        }
+      }
+    }
+    const item = { name, description, dependencies: [...dependencies], components: [...components], files: packed };
+    writeFileSync(path.join(to, `${name}.json`), toJson(item));
+  }
+  const index = Object.entries(descriptions).map(([name, description]) => ({ name, description }));
+  writeFileSync(path.join(to, "index.json"), toJson(index));
+  console.log(`✔ ${platform}: ${index.length} components`);
+}
+
+for (const platform of readdirSync(path.join(root, "components"))) build(platform);

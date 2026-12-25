@@ -1,0 +1,38 @@
+{
+  "name": "jasro-ui",
+  "version": "0.1.0",
+  "description": "Light, simple UI components that you copy into your project and own.",
+  "type": "module",
+  "bin": {
+    "jasro": "dist/index.js",
+    "jasro-ui": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "registry"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc && tsc -p components/react && node scripts/build-registry.mjs",
+    "test": "npm run build && node --test test/cli.test.mjs",
+    "prepublishOnly": "npm test",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "ui",
+    "components",
+    "cli",
+    "react",
+    "design-system"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "typescript": "^7.1.2"
+  },
+  "license": "MIT"
+}

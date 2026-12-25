@@ -1,0 +1,7 @@
+.jasro-card {
+  padding: 24px;
+  border-radius: calc(var(--jasro-radius) * 1.5);
+  background: var(--jasro-surface);
+  color: var(--jasro-fg);
+  font-family: var(--jasro-font);
+}

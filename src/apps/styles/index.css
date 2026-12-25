@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Geologica";
+  src: url("/fonts/geologica-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geologica";
+  src: url("/fonts/geologica-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--jasro-font);
+  --color-background: var(--jasro-bg);
+  --color-foreground: var(--jasro-fg);
+  --color-muted: var(--jasro-surface);
+  --color-muted-foreground: var(--jasro-muted);
+  --color-primary: var(--jasro-primary);
+  --color-primary-foreground: var(--jasro-primary-fg);
+  --color-accent: color-mix(in oklab, var(--jasro-primary) 12%, var(--jasro-bg));
+  --color-border: var(--line);
+  --radius-md: calc(var(--jasro-radius) * 0.75);
+  --radius-lg: var(--jasro-radius);
+  --radius-2xl: calc(var(--jasro-radius) * 1.5);
+}
+
+/* Тема Jasro, те же значения, что в jasro.css у пользователей библиотеки. */
+:root {
+  --jasro-bg: #ffffff;
+  --jasro-fg: #171a20;
+  --jasro-muted: #5b6472;
+  --jasro-surface: #f5f6f8;
+  --jasro-border: #868e9b;
+  --jasro-primary: #3b4fe0;
+  --jasro-primary-fg: #ffffff;
+  --jasro-danger: #c62f2f;
+  --jasro-danger-fg: #ffffff;
+  --jasro-radius: 8px;
+  --jasro-font: "Geologica", system-ui, sans-serif;
+  --line: #dfe3ea;
+}
+
+.dark {
+  --jasro-bg: #0f1115;
+  --jasro-fg: #eceef2;
+  --jasro-muted: #9aa1ad;
+  --jasro-surface: #171a20;
+  --jasro-border: #6b7280;
+  --jasro-primary: #8b9cff;
+  --jasro-primary-fg: #0f1115;
+  --jasro-danger: #ff8a8a;
+  --jasro-danger-fg: #0f1115;
+  --line: #2a2f39;
+}
+
+/* Цвета для примерки темы на главной (theme-playground.tsx). */
+:root[data-accent="green"] {
+  --jasro-primary: #14724a;
+}
+:root[data-accent="berry"] {
+  --jasro-primary: #b3245f;
+}
+:root[data-accent="amber"] {
+  --jasro-primary: #9a5200;
+}
+.dark[data-accent="green"] {
+  --jasro-primary: #6fd3a0;
+}
+.dark[data-accent="berry"] {
+  --jasro-primary: #ff8fb8;
+}
+.dark[data-accent="amber"] {
+  --jasro-primary: #f0b35a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-primary;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
+
+/* Кнопка-иконка в шапке и в блоках кода. */
+@utility icon-button {
+  @apply grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg hover:bg-accent focus-visible:outline-2;
+
+  & svg {
+    @apply size-4;
+  }
+}
