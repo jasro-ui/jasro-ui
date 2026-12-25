@@ -1,16 +1,31 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Geologica";
-  src: url("/fonts/geologica-latin-wght-normal.woff2") format("woff2");
+  font-family: "Onest";
+  src: url("/fonts/onest-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Geologica";
-  src: url("/fonts/geologica-cyrillic-wght-normal.woff2") format("woff2");
+  font-family: "Onest";
+  src: url("/fonts/onest-cyrillic-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
   font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
@@ -19,6 +34,7 @@
 
 @theme inline {
   --font-sans: var(--jasro-font);
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --color-background: var(--jasro-bg);
   --color-foreground: var(--jasro-fg);
   --color-muted: var(--jasro-surface);
@@ -32,53 +48,33 @@
   --radius-2xl: calc(var(--jasro-radius) * 1.5);
 }
 
-/* Тема Jasro, те же значения, что в jasro.css у пользователей библиотеки. */
+/* Тема сайта: те же переменные, что в jasro.css у пользователей, но в чёрно-белых цветах. */
 :root {
   --jasro-bg: #ffffff;
-  --jasro-fg: #171a20;
-  --jasro-muted: #5b6472;
-  --jasro-surface: #f5f6f8;
-  --jasro-border: #868e9b;
-  --jasro-primary: #3b4fe0;
+  --jasro-fg: #111111;
+  --jasro-muted: #666666;
+  --jasro-surface: #f6f6f6;
+  --jasro-border: #8c8c8c;
+  --jasro-primary: #111111;
   --jasro-primary-fg: #ffffff;
   --jasro-danger: #c62f2f;
   --jasro-danger-fg: #ffffff;
   --jasro-radius: 8px;
-  --jasro-font: "Geologica", system-ui, sans-serif;
-  --line: #dfe3ea;
+  --jasro-font: "Onest", system-ui, sans-serif;
+  --line: #e6e6e6;
 }
 
 .dark {
-  --jasro-bg: #0f1115;
-  --jasro-fg: #eceef2;
-  --jasro-muted: #9aa1ad;
-  --jasro-surface: #171a20;
-  --jasro-border: #6b7280;
-  --jasro-primary: #8b9cff;
-  --jasro-primary-fg: #0f1115;
+  --jasro-bg: #0c0c0c;
+  --jasro-fg: #f2f2f2;
+  --jasro-muted: #a0a0a0;
+  --jasro-surface: #171717;
+  --jasro-border: #707070;
+  --jasro-primary: #f2f2f2;
+  --jasro-primary-fg: #111111;
   --jasro-danger: #ff8a8a;
-  --jasro-danger-fg: #0f1115;
-  --line: #2a2f39;
-}
-
-/* Цвета для примерки темы на главной (theme-playground.tsx). */
-:root[data-accent="green"] {
-  --jasro-primary: #14724a;
-}
-:root[data-accent="berry"] {
-  --jasro-primary: #b3245f;
-}
-:root[data-accent="amber"] {
-  --jasro-primary: #9a5200;
-}
-.dark[data-accent="green"] {
-  --jasro-primary: #6fd3a0;
-}
-.dark[data-accent="berry"] {
-  --jasro-primary: #ff8fb8;
-}
-.dark[data-accent="amber"] {
-  --jasro-primary: #f0b35a;
+  --jasro-danger-fg: #111111;
+  --line: #282828;
 }
 
 @layer base {

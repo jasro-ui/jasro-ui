@@ -15,7 +15,6 @@ const components: { name: string; text: () => string; sample: () => ReactNode }[
         <Button>Primary</Button>
         <Button variant="outline">Outline</Button>
         <Button variant="ghost">Ghost</Button>
-        <Button variant="danger">Danger</Button>
       </div>
     ),
   },
@@ -30,17 +29,17 @@ const components: { name: string; text: () => string; sample: () => ReactNode }[
 /** Всё, что сейчас есть в библиотеке: живой компонент и команда, которая его добавит. */
 export function ComponentList() {
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
-      <h2 className="text-3xl font-bold tracking-tight">{m.list_title()}</h2>
+    <section className="mx-auto w-full max-w-5xl px-4 py-20 sm:px-6">
+      <h2 className="text-2xl font-semibold tracking-tight">{m.list_title()}</h2>
       <p className="mt-3 text-muted-foreground">{m.list_text()}</p>
       <ul className="mt-10 border-b">
         {components.map(({ name, text, sample }) => (
           <li
             key={name}
-            className="grid items-center gap-5 border-t py-8 lg:grid-cols-[14rem_1fr_19rem] lg:gap-10"
+            className="grid items-center gap-5 border-t py-8 lg:grid-cols-[12rem_1fr_18rem] lg:gap-10"
           >
             <div>
-              <h3 className="text-xl font-semibold">{name}</h3>
+              <h3 className="text-lg font-medium">{name}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{text()}</p>
             </div>
             {sample()}

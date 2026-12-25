@@ -36,7 +36,7 @@
   "install_usage_text": "Import the component from your components folder. The path depends on where your file is.",
   "home_title": "Components that live in your code",
   "home_get_started": "Get started",
-  "home_description": "Jasro copies a button, an input or a card straight into your React project. From then on the file is yours, so change whatever you like.",
+  "home_description": "Copy them into your React project and change whatever you like.",
   "demo_name": "Name",
   "copy_code": "Copy code",
   "preview_tab": "Preview",
