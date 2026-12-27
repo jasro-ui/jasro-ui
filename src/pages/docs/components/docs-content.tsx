@@ -18,13 +18,13 @@ export function DocsSection({
 }) {
   const Heading = level === 2 ? "h2" : "h3";
   return (
-    <section className="flex w-full flex-col items-start gap-6">
+    <section className="flex w-full flex-col items-start gap-4">
       <Heading
         id={id}
         className={
           level === 2
-            ? "scroll-mt-24 text-2xl font-bold tracking-tight"
-            : "scroll-mt-24 text-lg font-semibold tracking-tight"
+            ? "scroll-mt-24 text-xl font-semibold tracking-tight"
+            : "scroll-mt-24 text-base font-semibold tracking-tight"
         }
       >
         {title}
@@ -36,7 +36,7 @@ export function DocsSection({
 
 export function InlineCode({ children }: { children: ReactNode }) {
   return (
-    <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.85em]">{children}</code>
+    <code className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[0.85em]">{children}</code>
   );
 }
 
@@ -46,7 +46,7 @@ export function CodeBlock({ children, className }: { children: string; className
   return (
     <div className="group/code relative w-full">
       <pre
-        className={`max-h-112 w-full overflow-auto rounded-lg border bg-muted py-3.5 pr-12 pl-4 font-mono text-sm leading-6 ${className ?? ""}`}
+        className={`max-h-112 w-full overflow-auto rounded-lg border bg-surface py-3.5 pr-12 pl-4 font-mono text-sm leading-6 ${className ?? ""}`}
       >
         <code>{children}</code>
       </pre>

@@ -14,11 +14,11 @@ const run = (cwd, ...args) => {
   const r = spawnSync(process.execPath, [CLI, ...args, "--cwd", cwd], { encoding: "utf8" });
   return { code: r.status, out: r.stdout + r.stderr };
 };
-const project = (pkg = { dependencies: { react: "^19" } }) => {
+const project = (pkg = { dependencies: { react: "^19", tailwindcss: "^4", "tailwind-merge": "^3" } }) => {
   const dir = mkdtempSync(path.join(tmpdir(), "jasro-"));
   mkdirSync(path.join(dir, "src"));
   if (pkg) writeFileSync(path.join(dir, "package.json"), JSON.stringify(pkg));
-  writeFileSync(path.join(dir, "src/main.tsx"), "render();\n");
+  writeFileSync(path.join(dir, "src/index.css"), '@import "tailwindcss";\nbody {}\n');
   return dir;
 };
 const read = (dir, file) => readFileSync(path.join(dir, file), "utf8");
@@ -35,22 +35,23 @@ test("init writes settings and theme, and imports the theme once", () => {
   assert.equal(JSON.parse(read(dir, "jasro.json")).components, "src/components/ui");
   assert.match(read(dir, "src/styles/jasro.css"), /--jasro-primary/);
   assert.equal(run(dir, "init", "-y", "--force").code, 0);
-  assert.equal(read(dir, "src/main.tsx"), 'import "./styles/jasro.css";\nrender();\n');
+  assert.equal(read(dir, "src/index.css"), '@import "tailwindcss";\n@import "./styles/jasro.css";\nbody {}\n');
 });
 
-test("init refuses a second run, a missing package.json and a project without React", () => {
+test("init refuses a second run, a missing package.json and a project without React or Tailwind", () => {
   const dir = project();
   run(dir, "init", "-y");
   assert.match(run(dir, "init", "-y").out, /already exists/);
   assert.match(run(project(null), "init", "-y").out, /No package\.json/);
   assert.match(run(project({}), "init", "-y").out, /React not found/);
+  assert.match(run(project({ dependencies: { react: "^19" } }), "init", "-y").out, /Tailwind CSS not found/);
 });
 
-test("init leaves a file that starts with a directive alone", () => {
+test("init says what to do when no CSS file loads Tailwind 4", () => {
   const dir = project();
-  writeFileSync(path.join(dir, "src/main.tsx"), '"use client";\n');
-  assert.match(run(dir, "init", "-y").out, /Import the theme yourself/);
-  assert.equal(read(dir, "src/main.tsx"), '"use client";\n');
+  writeFileSync(path.join(dir, "src/index.css"), "@tailwind base;\n");
+  assert.match(run(dir, "init", "-y").out, /Import src\/styles\/jasro\.css yourself/);
+  assert.equal(read(dir, "src/index.css"), "@tailwind base;\n");
 });
 
 test("add copies files and keeps the user's edits unless told otherwise", () => {
@@ -58,7 +59,7 @@ test("add copies files and keeps the user's edits unless told otherwise", () => 
   run(dir, "init", "-y");
   assert.equal(run(dir, "add", "button", "card").code, 0);
   const file = "src/components/ui/button.tsx";
-  assert.ok(existsSync(path.join(dir, "src/components/ui/card.css")));
+  assert.ok(existsSync(path.join(dir, "src/components/ui/card.tsx")));
   writeFileSync(path.join(dir, file), "mine");
   run(dir, "add", "button");
   assert.equal(read(dir, file), "mine");
@@ -110,6 +111,6 @@ test("the registry is packed from components/react, with imports turned into dep
   const source = readFileSync(new URL("../components/react/button.tsx", import.meta.url), "utf8").replaceAll("\r\n", "\n");
   const item = JSON.parse(readFileSync(path.join(REGISTRY, "react/button.json"), "utf8"));
   assert.equal(item.files.find((file) => file.path === "button.tsx").content, source);
-  assert.deepEqual(item.dependencies, []);
+  assert.deepEqual(item.dependencies, ["tailwind-merge"]);
   assert.deepEqual(item.components, []);
 });

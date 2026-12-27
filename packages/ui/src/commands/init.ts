@@ -5,7 +5,7 @@ import { createInterface } from "node:readline/promises";
 
 import { BUILTIN_REGISTRY, CONFIG_FILE, resolveInside, type Config } from "../config.ts";
 import { CliError, log } from "../log.ts";
-import { findEntry, installedPackages } from "../project.ts";
+import { findTailwindCss, installedPackages, TAILWIND_IMPORT } from "../project.ts";
 import { THEME } from "../theme.ts";
 
 interface InitOptions {
@@ -20,6 +20,9 @@ const toPosix = (file: string) => file.split(path.sep).join("/");
 export async function init({ cwd, yes, force, registry }: InitOptions): Promise<void> {
   const packages = await installedPackages(cwd);
   if (!packages.has("react")) throw new CliError("React not found in package.json. Jasro supports React projects for now.");
+  if (!packages.has("tailwindcss")) {
+    throw new CliError("Tailwind CSS not found in package.json. Set it up first: https://tailwindcss.com/docs/installation");
+  }
   if (existsSync(path.join(cwd, CONFIG_FILE)) && !force) {
     throw new CliError(`${CONFIG_FILE} already exists. To start over: npx jasro-ui init --force`);
   }
@@ -64,19 +67,16 @@ export async function init({ cwd, yes, force, registry }: InitOptions): Promise<
 }
 
 async function importTheme(cwd: string, themeFile: string): Promise<void> {
-  const entry = findEntry(cwd);
-  if (entry) {
-    const file = path.join(cwd, entry);
-    const relative = toPosix(path.relative(path.dirname(file), themeFile));
-    const specifier = relative.startsWith(".") ? relative : `./${relative}`;
-    const code = await readFile(file, "utf8");
-    if (code.includes(specifier)) return;
-    // "use client" and similar must stay the first line, so such files are left to the user.
-    if (!/^\s*["']use /.test(code)) {
-      await writeFile(file, `import "${specifier}";\n${code}`);
-      log.done(`Theme imported in ${entry}`);
-      return;
-    }
+  const file = await findTailwindCss(cwd);
+  if (!file) {
+    const shown = toPosix(path.relative(cwd, themeFile));
+    log.skip(`Import ${shown} yourself, right after @import "tailwindcss" in your CSS (Tailwind 4 is required)`);
+    return;
   }
-  log.skip(`Import the theme yourself in your app's entry file: ${toPosix(path.relative(cwd, themeFile))}`);
+  const relative = toPosix(path.relative(path.dirname(file), themeFile));
+  const specifier = relative.startsWith(".") ? relative : `./${relative}`;
+  const css = await readFile(file, "utf8");
+  if (css.includes(specifier)) return;
+  await writeFile(file, css.replace(TAILWIND_IMPORT, (line) => `${line}\n@import "${specifier}";`));
+  log.done(`Theme imported in ${toPosix(path.relative(cwd, file))}`);
 }

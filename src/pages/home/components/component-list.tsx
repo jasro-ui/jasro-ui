@@ -1,3 +1,4 @@
+import { Badge } from "@jasro/badge.tsx";
 import { Button } from "@jasro/button.tsx";
 import { Card } from "@jasro/card.tsx";
 import { Input } from "@jasro/input.tsx";
@@ -13,7 +14,7 @@ const components: { name: string; text: () => string; sample: () => ReactNode }[
     sample: () => (
       <div className="flex flex-wrap gap-2">
         <Button>Primary</Button>
-        <Button variant="outline">Outline</Button>
+        <Button variant="soft">Soft</Button>
         <Button variant="ghost">Ghost</Button>
       </div>
     ),
@@ -22,6 +23,17 @@ const components: { name: string; text: () => string; sample: () => ReactNode }[
     name: "Input",
     text: m.list_input,
     sample: () => <Input placeholder={m.demo_name()} aria-label={m.demo_name()} />,
+  },
+  {
+    name: "Badge",
+    text: m.list_badge,
+    sample: () => (
+      <div className="flex flex-wrap gap-2">
+        <Badge>Primary</Badge>
+        <Badge variant="soft">Soft</Badge>
+        <Badge variant="outline">Outline</Badge>
+      </div>
+    ),
   },
   { name: "Card", text: m.list_card, sample: () => <Card>{m.list_card_sample()}</Card> },
 ];

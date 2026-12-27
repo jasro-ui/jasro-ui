@@ -1,12 +1,12 @@
 // Packs components/<platform>/* into registry/<platform>/*.json, the format the CLI downloads.
-// A component is every file with its name: button.tsx, button.css.
+// A component is every file with its name, for example button.tsx. Styles are Tailwind classes.
 // npm packages and other Jasro components it needs are read from its imports.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SERVICE_FILES = new Set(["index.json", "tsconfig.json", "css.d.ts"]);
+const SERVICE_FILES = new Set(["index.json", "tsconfig.json"]);
 const PROVIDED = new Set(["react", "react-dom"]);
 const IMPORT = /^\s*(?:import|export)\s(?:[^;"']*?\sfrom\s+)?["']([^"']+)["']/gm;
 
@@ -25,6 +25,7 @@ function build(platform) {
   const files = readdirSync(from).filter((file) => !SERVICE_FILES.has(file)).sort().reverse();
 
   for (const file of files) {
+    if (/\.css$|^css\.d\.ts$/.test(file)) fail(`${platform}/${file}: styles are Tailwind classes in the component, delete this file`);
     if (!Object.hasOwn(descriptions, nameOf(file))) fail(`${platform}/${file}: add "${nameOf(file)}" to components/${platform}/index.json`);
   }
 

@@ -14,17 +14,18 @@ export function CopyPageButton({ contentRef }: { contentRef: RefObject<HTMLEleme
       <Button
         variant="outline"
         size="sm"
+        iconOnly
         aria-label={m.copy_link()}
         onClick={() => link.copy(window.location.href)}
       >
-        {link.copied ? <CheckIcon size={16} /> : <LinkIcon size={16} />}
+        {link.copied ? <CheckIcon /> : <LinkIcon />}
       </Button>
       <Button
         variant="outline"
         size="sm"
         onClick={() => page.copy(contentRef.current?.innerText ?? "")}
       >
-        {page.copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
+        {page.copied ? <CheckIcon /> : <CopyIcon />}
         {m.copy_page()}
       </Button>
     </div>

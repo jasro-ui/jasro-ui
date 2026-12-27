@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 @font-face {
   font-family: "Onest";
@@ -37,44 +38,54 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --color-background: var(--jasro-bg);
   --color-foreground: var(--jasro-fg);
-  --color-muted: var(--jasro-surface);
+  --color-bg: var(--jasro-bg);
+  --color-fg: var(--jasro-fg);
+  --color-muted: var(--jasro-muted);
+  --color-surface: var(--jasro-surface);
+  --color-line: var(--jasro-line);
+  --color-field: var(--jasro-border);
+  --color-primary-fg: var(--jasro-primary-fg);
+  --color-danger: var(--jasro-danger);
+  --color-danger-fg: var(--jasro-danger-fg);
   --color-muted-foreground: var(--jasro-muted);
   --color-primary: var(--jasro-primary);
   --color-primary-foreground: var(--jasro-primary-fg);
   --color-accent: color-mix(in oklab, var(--jasro-primary) 12%, var(--jasro-bg));
-  --color-border: var(--line);
+  --color-border: var(--jasro-line);
   --radius-md: calc(var(--jasro-radius) * 0.75);
   --radius-lg: var(--jasro-radius);
-  --radius-2xl: calc(var(--jasro-radius) * 1.5);
+  --radius-2xl: calc(var(--jasro-radius) * 1.6);
 }
 
-/* Тема сайта: те же переменные, что в jasro.css у пользователей, но в чёрно-белых цветах. */
+/* Тема Jasro: те же значения, что в packages/ui/src/theme.ts, другой только шрифт. */
 :root {
+  color-scheme: light;
   --jasro-bg: #ffffff;
   --jasro-fg: #111111;
   --jasro-muted: #666666;
-  --jasro-surface: #f6f6f6;
-  --jasro-border: #8c8c8c;
+  --jasro-surface: #fafafa;
+  --jasro-line: #e2e2e2;
+  --jasro-border: #929292;
   --jasro-primary: #111111;
   --jasro-primary-fg: #ffffff;
-  --jasro-danger: #c62f2f;
+  --jasro-danger: #b42323;
   --jasro-danger-fg: #ffffff;
-  --jasro-radius: 8px;
+  --jasro-radius: 10px;
   --jasro-font: "Onest", system-ui, sans-serif;
-  --line: #e6e6e6;
 }
 
 .dark {
+  color-scheme: dark;
   --jasro-bg: #0c0c0c;
   --jasro-fg: #f2f2f2;
   --jasro-muted: #a0a0a0;
-  --jasro-surface: #171717;
-  --jasro-border: #707070;
+  --jasro-surface: #131313;
+  --jasro-line: #333333;
+  --jasro-border: #686868;
   --jasro-primary: #f2f2f2;
   --jasro-primary-fg: #111111;
   --jasro-danger: #ff8a8a;
   --jasro-danger-fg: #111111;
-  --line: #282828;
 }
 
 @layer base {
@@ -92,5 +103,20 @@
 
   & svg {
     @apply size-4;
+  }
+}
+
+/* Первый экран скрыт до начала анимации, чтобы текст не мигал.
+   Если скрипт не загрузился, через 2 секунды всё покажется само. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-hero] {
+    visibility: hidden;
+    animation: hero-fallback 0s 2s forwards;
+  }
+}
+
+@keyframes hero-fallback {
+  to {
+    visibility: visible;
   }
 }

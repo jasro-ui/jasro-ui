@@ -11,10 +11,31 @@ import inlang from "./project.inlang/settings.json" with { type: "json" };
  * Страницы, переведённые на все языки: попадают в sitemap.xml со ссылками между версиями.
  * Добавляйте сюда новые страницы.
  */
-const localizedPages = ["/", "/docs/installation", "/docs/components/button"];
+const localizedPages = [
+  "/",
+  "/docs/installation",
+  "/docs/components/badge",
+  "/docs/components/button",
+  "/docs/components/card",
+  "/docs/components/checkbox",
+  "/docs/components/dialog",
+  "/docs/components/dropdown",
+  "/docs/components/input",
+  "/docs/components/label",
+  "/docs/components/radio",
+  "/docs/components/select",
+  "/docs/components/switch",
+  "/docs/components/tabs",
+  "/docs/components/textarea",
+  "/docs/components/toast",
+  "/docs/components/tooltip",
+];
 
 /** Перенаправления: собираем, но в sitemap.xml не показываем. */
 const redirectPages = ["/docs"];
+
+/** Пробные страницы: тоже собираем без sitemap.xml. */
+const betaPages = ["/docs/components/beta"];
 
 const localizePath = (path: string, locale: string) =>
   locale === inlang.baseLocale ? path : `/${locale}${path === "/" ? "/" : path}`;
@@ -60,7 +81,7 @@ export default defineConfig(({ mode }) => {
               ],
             },
           })),
-          ...redirectPages.map((path) => ({
+          ...[...redirectPages, ...betaPages].map((path) => ({
             path: localizePath(path, locale),
             sitemap: { exclude: true },
           })),

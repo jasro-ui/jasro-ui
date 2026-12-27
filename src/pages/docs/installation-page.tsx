@@ -26,7 +26,7 @@ export function InstallationPage() {
       title={m.install_title()}
       description={m.install_description()}
       toc={tocItems}
-      next={{ title: "Button", to: "/docs/components/button" }}
+      next={{ title: "Badge", to: "/docs/components/badge" }}
     >
       <p className="border-l-4 border-primary bg-accent px-4 py-3 text-sm leading-relaxed">
         <strong className="font-semibold">{m.install_tip_label()}</strong> {m.install_tip_text()}

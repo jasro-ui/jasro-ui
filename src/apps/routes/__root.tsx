@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/r
 import type { ReactNode } from "react";
 
 import { SiteHeader } from "@/components/site-header.tsx";
+import { useSmoothScroll } from "@/hooks/use-smooth-scroll.ts";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
@@ -44,6 +45,8 @@ function RootDocument({ children }: { children: ReactNode }) {
 }
 
 function RootLayout() {
+  useSmoothScroll();
+
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />

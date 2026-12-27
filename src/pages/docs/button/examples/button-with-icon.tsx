@@ -3,8 +3,8 @@ import { DownloadIcon } from "lucide-react";
 
 export default function ButtonWithIcon() {
   return (
-    <Button variant="outline">
-      <DownloadIcon size={16} />
+    <Button variant="soft">
+      <DownloadIcon />
       Download
     </Button>
   );

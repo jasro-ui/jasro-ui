@@ -1,5 +1,17 @@
 {
-  "button": "Button with 4 variants and 3 sizes",
+  "badge": "Small status label",
+  "button": "Button with 5 variants and 5 sizes",
+  "card": "Box that groups related content",
+  "checkbox": "Yes or no choice, or several from a list",
+  "dialog": "Window on top of the page",
+  "dropdown": "Menu that opens from a button",
   "input": "Text input",
-  "card": "Box that groups related content"
+  "label": "Caption for a field",
+  "radio": "One choice from a few visible options",
+  "select": "One choice from a long list",
+  "switch": "Turns a setting on or off at once",
+  "tabs": "Several views in one place",
+  "textarea": "Field for text of several lines",
+  "toast": "Short message about a result",
+  "tooltip": "Hint that appears on hover or focus"
 }

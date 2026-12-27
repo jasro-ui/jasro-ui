@@ -1,28 +1,44 @@
-const DARK = `  --jasro-bg: #0f1115;
-  --jasro-fg: #eceef2;
-  --jasro-muted: #9aa1ad;
-  --jasro-surface: #171a20;
-  --jasro-border: #6b7280;
-  --jasro-primary: #8b9cff;
-  --jasro-primary-fg: #0f1115;
+const DARK = `  color-scheme: dark;
+  --jasro-bg: #0c0c0c;
+  --jasro-fg: #f2f2f2;
+  --jasro-muted: #a0a0a0;
+  --jasro-surface: #131313;
+  --jasro-line: #333333;
+  --jasro-border: #686868;
+  --jasro-primary: #f2f2f2;
+  --jasro-primary-fg: #111111;
   --jasro-danger: #ff8a8a;
-  --jasro-danger-fg: #0f1115;`;
+  --jasro-danger-fg: #111111;`;
 
 /** Starter theme. It is copied into the user's project, who then owns it. */
 export const THEME = `/* Jasro theme. This file is yours: change any value.
    Dark mode follows the system. To force one: <html data-theme="dark"> or "light". */
+@theme inline {
+  --color-bg: var(--jasro-bg);
+  --color-fg: var(--jasro-fg);
+  --color-muted: var(--jasro-muted);
+  --color-surface: var(--jasro-surface);
+  --color-line: var(--jasro-line);
+  --color-field: var(--jasro-border);
+  --color-primary: var(--jasro-primary);
+  --color-primary-fg: var(--jasro-primary-fg);
+  --color-danger: var(--jasro-danger);
+  --color-danger-fg: var(--jasro-danger-fg);
+}
+
 :root {
+  color-scheme: light;
   --jasro-bg: #ffffff;
-  --jasro-fg: #171a20;
-  --jasro-muted: #5b6472;
-  --jasro-surface: #f5f6f8;
-  --jasro-border: #868e9b;
-  --jasro-primary: #3b4fe0;
+  --jasro-fg: #111111;
+  --jasro-muted: #666666;
+  --jasro-surface: #fafafa;
+  --jasro-line: #e2e2e2;
+  --jasro-border: #929292;
+  --jasro-primary: #111111;
   --jasro-primary-fg: #ffffff;
-  --jasro-danger: #c62f2f;
+  --jasro-danger: #b42323;
   --jasro-danger-fg: #ffffff;
-  --jasro-radius: 8px;
-  --jasro-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --jasro-radius: 10px;
 }
 
 [data-theme="dark"] {

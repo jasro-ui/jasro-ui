@@ -43,7 +43,7 @@ export function ThemePlayground() {
         </div>
       </form>
 
-      <div className="flex flex-col gap-5 border-t bg-muted p-6 sm:border-t-0 sm:border-l">
+      <div className="flex flex-col gap-5 border-t bg-surface p-6 sm:border-t-0 sm:border-l">
         <h2 className="text-lg font-semibold">{m.theme_title()}</h2>
 
         <fieldset>

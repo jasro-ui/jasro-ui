@@ -1,13 +1,22 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 
 import { LanguageSwitcher } from "@/components/language-switcher.tsx";
 import { Logo } from "@/components/logo.tsx";
 import { ThemeToggle } from "@/components/theme-toggle.tsx";
+import { PlatformSwitch } from "@/pages/docs/beta/platform-switch.tsx";
 import { m } from "@/paraglide/messages.js";
 
 const navItems = [
-  { title: m.nav_docs, to: "/docs/installation" },
-  { title: m.nav_components, to: "/docs/components/button" },
+  {
+    title: m.nav_docs,
+    to: "/docs/installation",
+    section: "/docs/installation",
+  },
+  {
+    title: m.nav_components,
+    to: "/docs/components/button",
+    section: "/docs/components/",
+  },
 ] as const;
 
 function GithubIcon() {
@@ -19,8 +28,10 @@ function GithubIcon() {
 }
 
 export function SiteHeader() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+
   return (
-    <header className="sticky top-0 z-50 border-b bg-background">
+    <header className="sticky top-0 z-50 bg-background">
       <div className="flex h-16 items-stretch gap-4 px-4 sm:gap-8 sm:px-6">
         <Link
           to="/"
@@ -31,11 +42,12 @@ export function SiteHeader() {
         </Link>
 
         <nav className="flex items-stretch gap-4 text-sm font-medium sm:gap-6">
-          {navItems.map(({ title, to }) => (
+          {navItems.map(({ title, to, section }) => (
             <Link
               key={to}
               to={to}
-              className="flex items-center border-y-2 border-transparent text-muted-foreground outline-none hover:text-foreground focus-visible:text-primary aria-[current=page]:border-b-primary aria-[current=page]:text-foreground"
+              data-current={pathname.startsWith(section)}
+              className="flex items-center border-y-2 border-transparent text-muted-foreground outline-none hover:text-foreground focus-visible:text-primary data-[current=true]:border-b-primary data-[current=true]:text-foreground"
             >
               {title()}
             </Link>
@@ -43,6 +55,10 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1">
+          {/* Пока выбор платформы работает только на пробной странице */}
+          {pathname.startsWith("/docs/components/beta") && (
+            <PlatformSwitch className="mr-3 hidden lg:grid" />
+          )}
           <LanguageSwitcher />
           <ThemeToggle />
           <a

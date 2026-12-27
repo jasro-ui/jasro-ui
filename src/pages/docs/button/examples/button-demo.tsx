@@ -4,7 +4,7 @@ export default function ButtonDemo() {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button>Publish</Button>
-      <Button variant="outline">Save draft</Button>
+      <Button variant="soft">Save draft</Button>
     </div>
   );
 }

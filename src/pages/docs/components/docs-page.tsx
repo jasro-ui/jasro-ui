@@ -6,7 +6,7 @@ import { CopyPageButton } from "@/pages/docs/components/copy-page-button.tsx";
 import { DocsToc, type TocItem } from "@/pages/docs/components/docs-toc.tsx";
 import { m } from "@/paraglide/messages.js";
 
-interface PageLink {
+export interface PageLink {
   title: string;
   to: LinkProps["to"];
 }
@@ -33,7 +33,7 @@ export function DocsPage({
     <div className="grid xl:grid-cols-[minmax(0,1fr)_18rem]">
       <main className="mx-auto w-full max-w-2xl min-w-0 px-4 pt-12 pb-24">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <h1 className="text-4xl font-bold tracking-tight">{title}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
           <CopyPageButton contentRef={articleRef} />
         </div>
         <p className="mt-2 text-muted-foreground">{description}</p>

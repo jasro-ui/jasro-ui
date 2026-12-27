@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { CliError } from "./log.ts";
@@ -10,13 +10,8 @@ interface PackageJson {
   devDependencies?: Record<string, string>;
 }
 
-const ENTRIES = [
-  "src/main.tsx", "src/main.jsx", "src/index.tsx", "src/index.jsx", "src/index.js",
-  "src/app/layout.tsx", "src/app/layout.jsx", "src/app/layout.js",
-  "app/layout.tsx", "app/layout.jsx", "app/layout.js",
-  "src/pages/_app.tsx", "src/pages/_app.jsx", "src/pages/_app.js",
-  "pages/_app.tsx", "pages/_app.jsx", "pages/_app.js",
-];
+const SKIP = new Set(["node_modules", "dist", "build", "out"]);
+export const TAILWIND_IMPORT = /^[ \t]*@import\s+["']tailwindcss["'][^;]*;/m;
 
 export async function installedPackages(cwd: string): Promise<Set<string>> {
   const file = path.join(cwd, "package.json");
@@ -30,9 +25,19 @@ export async function installedPackages(cwd: string): Promise<Set<string>> {
   return new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})]);
 }
 
-/** The file where the app starts, so the theme can be imported there. */
-export function findEntry(cwd: string): string | undefined {
-  return ENTRIES.find((entry) => existsSync(path.join(cwd, entry)));
+/** The CSS file that loads Tailwind 4: the theme has to be imported there. */
+export async function findTailwindCss(dir: string): Promise<string | undefined> {
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries.filter((item) => item.isFile() && item.name.endsWith(".css"))) {
+    const file = path.join(dir, entry.name);
+    if (TAILWIND_IMPORT.test(await readFile(file, "utf8"))) return file;
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name.startsWith(".") || SKIP.has(entry.name)) continue;
+    const found = await findTailwindCss(path.join(dir, entry.name));
+    if (found) return found;
+  }
+  return undefined;
 }
 
 export function installPackages(cwd: string, packages: string[]): void {

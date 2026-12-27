@@ -14,16 +14,18 @@ import { Button } from "./components/ui/button";
 <Button variant="outline" size="lg">Save</Button>
 ```
 
-`init` creates `jasro.json` (settings) and `jasro.css` (colors, radius, font), and imports the theme in your app's entry file. `add` never replaces a file you already have unless you pass `--overwrite`.
+`init` creates `jasro.json` (settings) and `jasro.css` (colors and radius), and imports the theme in the CSS file that loads Tailwind. `add` never replaces a file you already have unless you pass `--overwrite`.
 
-React only for now. Requires Node 20 or newer.
+React only for now. Requires Tailwind CSS 4.1 and Node 20 or newer.
+
+Components are styled with Tailwind classes. Classes you pass win over the built-in ones: `<Button className="h-12 rounded-full">`.
 
 ## Adding or changing a component
 
 Components are ordinary files in `components/react`.
 
-- Change one: edit `button.tsx` or `button.css`.
-- Add one: create `badge.tsx` and add a line to `index.json`: `"badge": "Small status label"`.
+- Change one: edit `button.tsx`.
+- Add one: create `tabs.tsx` and add a line to `index.json`: `"tabs": "Several views in one place"`.
 
 Then run `pnpm ui:build`. It checks the types and packs every component into `registry/<platform>/<name>.json`, the format the CLI downloads. Never edit `registry` by hand: each build replaces it.
 

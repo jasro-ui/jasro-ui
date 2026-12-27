@@ -9,11 +9,11 @@ The Jasro component library and its website in one project.
 
 Components live in `packages/ui/components/react`. The website uses these same files, so an edit shows up on the site at once.
 
-To add one, for example a badge:
+To add one, for example tabs:
 
-1. Create `badge.tsx` and, if it needs styles, `badge.css` in `packages/ui/components/react`.
-2. Add a line to `index.json` there: `"badge": "Small status label"`.
-3. Use it on the website: `import { Badge } from "@jasro/badge.tsx"`.
+1. Create `tabs.tsx` in `packages/ui/components/react`. Style it with Tailwind classes and theme colors: `bg-primary`, `text-fg`, `border-line`.
+2. Add a line to `index.json` there: `"tabs": "Several views in one place"`.
+3. Use it on the website: `import { Tabs } from "@jasro/tabs.tsx"`.
 
 ## Publishing
 

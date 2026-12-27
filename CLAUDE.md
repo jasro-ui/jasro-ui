@@ -6,8 +6,8 @@
   `packages/ui/components/react`. The website imports them as `@jasro/button.tsx`.
 - Build UI from Jasro components. If one is missing, add it to the library when it is useful to
   library users, otherwise keep it in `src/components/`.
-- A component is `name.tsx` plus an optional `name.css`, listed in `index.json`. Inside the library
-  use relative imports without `.tsx`: these files are copied into users' projects as they are.
+- A component is one `name.tsx`, listed in `index.json`. Style it with Tailwind classes and the theme
+  colors from `packages/ui/src/theme.ts`; pass `className` through `twMerge`. Inside the library use relative imports without `.tsx`: these files are copied into users' projects as they are.
 - Never edit `packages/ui/registry` and `packages/ui/dist`, the build creates them.
 
 ## Conventions

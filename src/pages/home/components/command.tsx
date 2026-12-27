@@ -13,7 +13,7 @@ export function Command({ children, className = "" }: { children: string; classN
       type="button"
       onClick={() => copy(children)}
       aria-label={`${m.copy_code()}: ${children}`}
-      className={`flex h-12 cursor-pointer items-center justify-between gap-4 rounded-lg border border-current/40 px-4 font-mono text-sm outline-current hover:border-current focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
+      className={`flex h-9 cursor-pointer items-center justify-between gap-3 rounded-lg border border-border px-3 font-mono text-[13px] outline-current hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
     >
       <span className="truncate">{children}</span>
       <Icon className="size-4 shrink-0" />
