@@ -39,7 +39,7 @@ export function InstallationPage() {
       title={m.install_title()}
       description={m.install_description()}
       toc={tocItems}
-      next={{ title: m.colors_title(), to: "/docs/colors" }}
+      next={{ title: "Accordion", to: "/docs/components/accordion" }}
     >
       {isWeb ? (
         <WebSteps isReact={framework === "React"} />

@@ -16,6 +16,8 @@ export function useSmoothScroll() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // В окне устройства прокрутка обычная, иначе она не передаётся странице вокруг
+    if (window.self !== window.top) return;
     const lenis = new Lenis({
       autoRaf: true,
       lerp: LERP,

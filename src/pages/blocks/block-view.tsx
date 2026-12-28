@@ -4,7 +4,7 @@ import { XIcon } from "lucide-react";
 import { useEffect } from "react";
 
 import { findPageOf } from "@/pages/blocks/blocks-list.ts";
-import { blockPreviews, wideBlocks } from "@/pages/blocks/blocks-preview.tsx";
+import { blockPreviews, isFooter, wideBlocks } from "@/pages/blocks/blocks-preview.tsx";
 import { m } from "@/paraglide/messages.js";
 
 /** Блок на весь экран, как настоящая страница: без шапки и сайдбара. */
@@ -19,7 +19,19 @@ export function BlockView({ id }: { id: string }) {
     hash: page.variants && id,
   } as const;
 
+  // В окне устройства страница открыта внутри сайта: тему там могут поменять
   useEffect(() => {
+    function onStorage({ key, newValue }: StorageEvent) {
+      if (key === "theme") document.documentElement.classList.toggle("dark", newValue !== "light");
+    }
+
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  useEffect(() => {
+    if (window.self !== window.top) return;
+
     function onKeyDown(event: KeyboardEvent) {
       // Открытое окно или меню внутри блока Escape закрывает само
       if (event.key !== "Escape" || document.querySelector("[role=dialog], [role=menu]")) return;
@@ -31,11 +43,7 @@ export function BlockView({ id }: { id: string }) {
   });
 
   return (
-    <main
-      className={
-        wideBlocks.has(id) ? "" : "flex min-h-svh flex-col items-center justify-center px-4 py-16"
-      }
-    >
+    <main className={mainClassName(id)}>
       <Preview full />
       <Link
         {...back}
@@ -43,7 +51,7 @@ export function BlockView({ id }: { id: string }) {
           variant: "outline",
           size: "sm",
           className:
-            "fixed right-4 bottom-4 z-40 bg-background shadow-lg shadow-black/10 hover:bg-accent",
+            "in-[.framed]:hidden fixed right-4 bottom-4 z-40 bg-background shadow-lg shadow-black/10 hover:bg-accent",
         })}
       >
         <XIcon />
@@ -51,4 +59,12 @@ export function BlockView({ id }: { id: string }) {
       </Link>
     </main>
   );
+}
+
+function mainClassName(id: string) {
+  // Внизу место для кнопки «Закрыть», чтобы она не закрывала ссылки футера
+  if (isFooter(id)) return "flex min-h-svh flex-col justify-end pb-14 in-[.framed]:pb-0";
+  return wideBlocks.has(id)
+    ? undefined
+    : "flex min-h-svh flex-col items-center justify-center px-4 py-16";
 }

@@ -60,6 +60,7 @@ export function TooltipPage() {
       sections={sections}
       props={props}
       prev={{ title: "Toggle Group", to: "/docs/components/toggle-group" }}
+      next={{ title: m.colors_title(), to: "/docs/colors" }}
     />
   );
 }

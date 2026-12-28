@@ -33,23 +33,6 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
     ],
   },
   {
-    title: m.sidebar_foundations(),
-    items: [
-      {
-        title: m.colors_title(),
-        to: "/docs/colors",
-        description: m.colors_description(),
-        words: m.colors_words(),
-      },
-      {
-        title: "Typography",
-        to: "/docs/components/typography",
-        description: m.typography_description(),
-        words: m.typography_words(),
-      },
-    ],
-  },
-  {
     title: m.sidebar_components(),
     items: [
       {
@@ -298,6 +281,23 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/tooltip",
         description: m.tooltip_description(),
         words: m.tooltip_words(),
+      },
+    ],
+  },
+  {
+    title: m.sidebar_foundations(),
+    items: [
+      {
+        title: m.colors_title(),
+        to: "/docs/colors",
+        description: m.colors_description(),
+        words: m.colors_words(),
+      },
+      {
+        title: "Typography",
+        to: "/docs/components/typography",
+        description: m.typography_description(),
+        words: m.typography_words(),
       },
     ],
   },

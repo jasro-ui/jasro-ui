@@ -16,8 +16,12 @@ import { getLocale } from "@/paraglide/runtime.js";
 
 import appCss from "@/apps/styles/index.css?url";
 
-/** Ставит тему до первой отрисовки, чтобы страница не мигала. */
-const themeScript = `if (localStorage.getItem("theme") !== "light") document.documentElement.classList.add("dark");`;
+/**
+ * Ставит тему до первой отрисовки, чтобы страница не мигала. Класс framed у страницы, которая открыта
+ * внутри другой: так показываем блоки в окне телефона.
+ */
+const themeScript = `if (localStorage.getItem("theme") !== "light") document.documentElement.classList.add("dark");
+if (window.self !== window.top) document.documentElement.classList.add("framed");`;
 
 export const Route = createRootRoute({
   head: () => ({

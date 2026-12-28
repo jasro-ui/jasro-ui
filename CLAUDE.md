@@ -18,7 +18,8 @@
 - The theme is written twice: `packages/ui/src/theme.ts` for users and `src/apps/styles/index.css`
   for the website. Change both together, and the preview of both themes in
   `src/pages/home/components/details.tsx`. A new color also goes on the Colors page
-  (`src/pages/docs/colors`).
+  (`src/pages/docs/colors`), and if it is a gray, in the shades of the theme builder
+  (`src/pages/themes/build-theme.ts`), which writes the file from `theme.ts`.
 - Spacing is the Tailwind scale, one step is 4px. Other steps only for optical fixes inside a component:
   - 1 (4px): around the items of menus and lists
   - 2 (8px): between buttons in a row, between an icon and text
@@ -55,9 +56,8 @@
 
 ## Docs sidebar
 
-- Sections: how to start and use the library (Installation). Foundations: what all components share
-  (Colors, Typography). Components: only components, in alphabetical
-  order.
+- Sections: how to start and use the library (Installation). Components: only components, in
+  alphabetical order. Foundations come last: what all components share (Colors, Typography).
 - A new page needs a route, an item in `src/pages/docs/docs-pages.ts` (the sidebar and the search read it), a line in `localizedPages` in
   `vite.config.ts`, and `prev`/`next` links on the neighboring pages in the sidebar order.
 - Mark the components of the latest batch with `isNew: true` in `docs-pages.ts` (the New label in the

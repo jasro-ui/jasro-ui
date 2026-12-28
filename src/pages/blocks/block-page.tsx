@@ -1,11 +1,16 @@
+import { Tooltip } from "@jasro/tooltip.tsx";
 import { Heading, Text } from "@jasro/typography.tsx";
 import { Link } from "@tanstack/react-router";
-import { Maximize2Icon } from "lucide-react";
+import { MaximizeIcon } from "lucide-react";
+import { useState } from "react";
 
 import { type PageLink, PageNav } from "@/components/page-nav.tsx";
 import { blockCode } from "@/pages/blocks/blocks-code.ts";
 import { type BlockItem, findBlock, getNeighbors } from "@/pages/blocks/blocks-list.ts";
-import { blockPreviews, wideBlocks } from "@/pages/blocks/blocks-preview.tsx";
+import { blockPreviews, isFooter, wideBlocks } from "@/pages/blocks/blocks-preview.tsx";
+import { DeviceFrame } from "@/pages/blocks/device-frame.tsx";
+import { DeviceSwitch, NO_DEVICE } from "@/pages/blocks/device-switch.tsx";
+import { devices } from "@/pages/blocks/devices.ts";
 import { ComponentPreview } from "@/pages/docs/components/component-preview.tsx";
 import { InstallCommand } from "@/pages/docs/platform/install-command.tsx";
 import { m } from "@/paraglide/messages.js";
@@ -49,6 +54,9 @@ export function BlockPage({ id }: { id: string }) {
 
 /** Команда установки и живой пример во всю ширину, рядом его код. */
 function BlockCard({ id }: { id: string }) {
+  const [deviceId, setDeviceId] = useState(NO_DEVICE);
+  const device = devices.find((item) => item.id === deviceId);
+
   return (
     <div className="mt-6 grid min-w-0 gap-6">
       <InstallCommand name={id} />
@@ -57,18 +65,27 @@ function BlockCard({ id }: { id: string }) {
         // Так импорты понятны и тем, кто копирует код руками
         code={blockCode[id]!.replace(/"\.\.\/([\w-]+)"/g, '"@/components/ui/$1"')}
         hasHtml={false}
+        overlay={device && <DeviceFrame id={id} device={device} />}
+        tools={<DeviceSwitch value={deviceId} onChange={setDeviceId} />}
         action={
-          <Link
-            to="/view/$block"
-            params={{ block: id }}
-            className="flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2"
-          >
-            <Maximize2Icon className="size-4" />
-            <span className="max-sm:sr-only">{m.view_open()}</span>
-          </Link>
+          <Tooltip content={m.view_open()}>
+            <Link
+              to="/view/$block"
+              params={{ block: id }}
+              aria-label={m.view_open()}
+              className="-mr-2 grid h-7 w-8 place-items-center self-center rounded-(--jasro-radius-sm) text-muted transition-colors hover:text-fg focus-visible:outline-2"
+            >
+              <MaximizeIcon className="size-4" />
+            </Link>
+          </Tooltip>
         }
-        previewClassName={wideBlocks.has(id) ? "" : "px-4 py-12 sm:py-20"}
+        previewClassName={previewClassName(id)}
       />
     </div>
   );
+}
+
+function previewClassName(id: string) {
+  if (isFooter(id)) return "min-h-160 items-end";
+  return wideBlocks.has(id) ? "min-h-160" : "min-h-160 px-4 py-12 sm:py-20";
 }

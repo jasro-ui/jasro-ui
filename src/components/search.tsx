@@ -73,6 +73,19 @@ export function Search() {
               ))}
             </CommandGroup>
           ))}
+          <CommandGroup label={m.nav_themes()}>
+            <CommandItem
+              value={m.themes_title()}
+              keywords={`${m.themes_words()} ${m.themes_description()}`}
+              onClick={() => setOpen(false)}
+              render={<Link to="/themes" />}
+            >
+              <span className="shrink-0 font-medium">{m.themes_title()}</span>
+              <Text as="span" size="sm" muted className="truncate">
+                {m.themes_description()}
+              </Text>
+            </CommandItem>
+          </CommandGroup>
           {getBlockGroups().map((group) => (
             <CommandGroup key={group.title} label={`${m.nav_blocks()}: ${group.title}`}>
               {group.items.map(({ id, title, words, description }) => (

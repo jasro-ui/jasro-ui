@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './apps/routes/__root'
 import { Route as IndexRouteImport } from './apps/routes/index'
 import { Route as BlocksRouteImport } from './apps/routes/blocks'
 import { Route as DocsRouteRouteImport } from './apps/routes/docs/route'
+import { Route as ThemesRouteImport } from './apps/routes/themes'
 import { Route as BlocksIndexRouteImport } from './apps/routes/blocks/index'
 import { Route as BlocksBlockRouteImport } from './apps/routes/blocks/$block'
 import { Route as DocsIndexRouteImport } from './apps/routes/docs/index'
@@ -72,6 +73,11 @@ const BlocksRoute = BlocksRouteImport.update({
 const DocsRouteRoute = DocsRouteRouteImport.update({
   id: '/docs',
   path: '/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThemesRoute = ThemesRouteImport.update({
+  id: '/themes',
+  path: '/themes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlocksIndexRoute = BlocksIndexRouteImport.update({
@@ -317,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/docs': typeof DocsRouteRouteWithChildren
   '/blocks': typeof BlocksRouteWithChildren
+  '/themes': typeof ThemesRoute
   '/blocks/$block': typeof BlocksBlockRoute
   '/docs/colors': typeof DocsColorsRoute
   '/docs/installation': typeof DocsInstallationRoute
@@ -366,6 +373,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/themes': typeof ThemesRoute
   '/blocks/$block': typeof BlocksBlockRoute
   '/docs/colors': typeof DocsColorsRoute
   '/docs/installation': typeof DocsInstallationRoute
@@ -418,6 +426,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/docs': typeof DocsRouteRouteWithChildren
   '/blocks': typeof BlocksRouteWithChildren
+  '/themes': typeof ThemesRoute
   '/blocks/$block': typeof BlocksBlockRoute
   '/docs/colors': typeof DocsColorsRoute
   '/docs/installation': typeof DocsInstallationRoute
@@ -471,6 +480,7 @@ export interface FileRouteTypes {
     | '/'
     | '/docs'
     | '/blocks'
+    | '/themes'
     | '/blocks/$block'
     | '/docs/colors'
     | '/docs/installation'
@@ -520,6 +530,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/themes'
     | '/blocks/$block'
     | '/docs/colors'
     | '/docs/installation'
@@ -571,6 +582,7 @@ export interface FileRouteTypes {
     | '/'
     | '/docs'
     | '/blocks'
+    | '/themes'
     | '/blocks/$block'
     | '/docs/colors'
     | '/docs/installation'
@@ -623,6 +635,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DocsRouteRoute: typeof DocsRouteRouteWithChildren
   BlocksRoute: typeof BlocksRouteWithChildren
+  ThemesRoute: typeof ThemesRoute
   ViewBlockRoute: typeof ViewBlockRoute
 }
 
@@ -647,6 +660,13 @@ declare module '@tanstack/react-router' {
       path: '/docs'
       fullPath: '/docs'
       preLoaderRoute: typeof DocsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/themes': {
+      id: '/themes'
+      path: '/themes'
+      fullPath: '/themes'
+      preLoaderRoute: typeof ThemesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blocks/': {
@@ -1087,6 +1107,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DocsRouteRoute: DocsRouteRouteWithChildren,
   BlocksRoute: BlocksRouteWithChildren,
+  ThemesRoute: ThemesRoute,
   ViewBlockRoute: ViewBlockRoute,
 }
 export const routeTree = rootRouteImport

@@ -43,6 +43,12 @@ export function HomeFooter() {
             <Link to="/docs/components/button" className={linkClass}>
               {m.nav_components()}
             </Link>
+            <Link to="/blocks" className={linkClass}>
+              {m.nav_blocks()}
+            </Link>
+            <Link to="/themes" className={linkClass}>
+              {m.nav_themes()}
+            </Link>
             <a
               href="https://www.npmjs.com/package/jasro-ui"
               target="_blank"

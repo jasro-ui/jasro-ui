@@ -73,7 +73,6 @@ export function TypographyPage() {
       sections={sections}
       props={props}
       prev={{ title: m.colors_title(), to: "/docs/colors" }}
-      next={{ title: "Accordion", to: "/docs/components/accordion" }}
     />
   );
 }

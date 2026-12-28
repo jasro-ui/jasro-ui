@@ -1,8 +1,10 @@
 import { Code, Text } from "@jasro/typography.tsx";
+import { Link } from "@tanstack/react-router";
 import { CheckIcon } from "lucide-react";
 
 import { useCopy } from "@/hooks/use-copy.ts";
-import { background, labelOn, paletteColor, type ThemeName } from "@/pages/docs/colors/palette.ts";
+import { labelOn } from "@/lib/color.ts";
+import { background, paletteColor, type ThemeName } from "@/pages/docs/colors/palette.ts";
 import { CodeBlock, DocsSection } from "@/pages/docs/components/docs-content.tsx";
 import { DocsPage } from "@/pages/docs/components/docs-page.tsx";
 import { m } from "@/paraglide/messages.js";
@@ -70,7 +72,7 @@ export function ColorsPage() {
       title={m.colors_title()}
       description={m.colors_description()}
       toc={toc}
-      prev={{ title: m.install_title(), to: "/docs/installation" }}
+      prev={{ title: "Tooltip", to: "/docs/components/tooltip" }}
       next={{ title: "Typography", to: "/docs/components/typography" }}
     >
       {groups.map(({ id, title, text, colors }) => (
@@ -94,6 +96,16 @@ export function ColorsPage() {
         <CodeBlock>{CHANGE}</CodeBlock>
         <Text>
           {m.colors_change_dark()} <Code>data-theme="dark"</Code>.
+        </Text>
+        <Text>
+          {m.colors_change_themes()}{" "}
+          <Link
+            to="/themes"
+            className="rounded-sm font-medium underline underline-offset-4 focus-visible:outline-2"
+          >
+            {m.nav_themes()}
+          </Link>
+          .
         </Text>
       </DocsSection>
     </DocsPage>

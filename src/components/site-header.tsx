@@ -27,6 +27,14 @@ const navItems = [
     to: "/blocks",
     sections: ["/blocks"],
   },
+  {
+    title: m.nav_themes,
+    shortTitle: m.nav_themes,
+    to: "/themes",
+    sections: ["/themes"],
+    /** Четвёртый раздел на телефон не помещается: там он в поиске и внизу главной. */
+    wide: true,
+  },
 ] as const;
 
 function GithubIcon() {
@@ -57,12 +65,13 @@ export function SiteHeader() {
         </Link>
 
         <nav className="mr-auto flex h-16 items-center gap-3 text-xs font-medium sm:gap-1 sm:text-sm">
-          {navItems.map(({ title, shortTitle, to }) => (
+          {navItems.map(({ title, shortTitle, to, ...item }) => (
             <Link
               key={to}
               to={to}
               data-current={to === current?.to}
-              className="flex h-8 items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 data-[current=true]:text-foreground sm:px-3 sm:data-[current=true]:bg-accent"
+              data-wide={"wide" in item}
+              className="flex h-8 items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 data-[current=true]:text-foreground max-md:data-[wide=true]:hidden sm:px-3 sm:data-[current=true]:bg-accent"
             >
               <span className="sm:hidden">{shortTitle()}</span>
               <span className="max-sm:hidden">{title()}</span>

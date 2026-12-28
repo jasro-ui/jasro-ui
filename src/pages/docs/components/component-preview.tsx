@@ -18,6 +18,8 @@ export function ComponentPreview({
   samples,
   hasHtml = true,
   previewClassName = "p-8",
+  overlay,
+  tools,
   action,
   ...plain
 }: Example & {
@@ -30,6 +32,13 @@ export function ComponentPreview({
   hasHtml?: boolean;
   /** Отступы вокруг примера. */
   previewClassName?: string;
+  /**
+   * Закрывает собой пример, например показывает его же в окне телефона. Сам пример остаётся на месте,
+   * поэтому карточка не меняет размер.
+   */
+  overlay?: ReactNode;
+  /** Кнопки для превью: на вкладке «Код» их нет. */
+  tools?: ReactNode;
   /** Кнопка справа в шапке карточки. */
   action?: ReactNode;
 }) {
@@ -62,7 +71,7 @@ export function ComponentPreview({
             {view.title}
           </button>
         ))}
-        <div className="ml-auto flex gap-4">
+        <div className="ml-auto flex gap-3">
           {animated && (
             <label className="flex cursor-pointer items-center gap-2 text-muted-foreground transition-colors hover:text-foreground has-checked:text-foreground">
               {m.preview_animation()}
@@ -75,7 +84,7 @@ export function ComponentPreview({
               />
             </label>
           )}
-          {showCode && <FrameworkSelect />}
+          {showCode ? <FrameworkSelect /> : tools}
           {action}
         </div>
       </div>
@@ -90,10 +99,11 @@ export function ComponentPreview({
         className={
           showCode
             ? "hidden"
-            : `flex min-h-44 w-full items-center justify-center ${previewClassName}`
+            : `relative flex min-h-44 w-full items-center justify-center ${overlay ? "invisible" : ""} ${previewClassName}`
         }
       >
         <Component />
+        {overlay}
       </div>
     </div>
   );
