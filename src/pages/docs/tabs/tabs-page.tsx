@@ -55,6 +55,7 @@ const props: ComponentProp[] = [
     text: m.prop_tabs_orientation,
   },
   { name: "disabled", type: `boolean`, value: `false`, text: m.prop_disabled },
+  { name: "animated", type: `boolean`, value: `true`, text: m.prop_animated },
 ];
 
 export function TabsPage() {
@@ -68,9 +69,10 @@ export function TabsPage() {
       usage={USAGE}
       example={Example}
       demo="tabs-demo"
+      demoStill="tabs-still"
       sections={sections}
       props={props}
-      prev={{ title: "Switch", to: "/docs/components/switch" }}
+      prev={{ title: "Table", to: "/docs/components/table" }}
       next={{ title: "Textarea", to: "/docs/components/textarea" }}
     />
   );

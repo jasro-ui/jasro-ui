@@ -1,6 +1,15 @@
-import { CodeBlock, DocsSection, InlineCode } from "@/pages/docs/components/docs-content.tsx";
+import { Code, Text } from "@jasro/typography.tsx";
+
+import { CodeBlock, DocsSection } from "@/pages/docs/components/docs-content.tsx";
 import { DocsPage } from "@/pages/docs/components/docs-page.tsx";
 import type { TocItem } from "@/pages/docs/components/docs-toc.tsx";
+import {
+  FrameworkCard,
+  FrameworkCode,
+  FrameworkMissing,
+} from "@/pages/docs/platform/framework-code.tsx";
+import { platformOf } from "@/pages/docs/platform/frameworks.ts";
+import { useFramework } from "@/pages/docs/platform/use-framework.ts";
 import { m } from "@/paraglide/messages.js";
 
 const USAGE = `import { Button } from "./components/ui/button";
@@ -16,7 +25,11 @@ const sections = [
 ];
 
 export function InstallationPage() {
-  const tocItems: TocItem[] = sections.map(({ id, title }) => ({
+  const [framework] = useFramework();
+  const platform = platformOf(framework);
+  const isWeb = platform.id === "web";
+  // Для других платформ есть только первый раздел с пояснением
+  const tocItems: TocItem[] = (isWeb ? sections : sections.slice(0, 1)).map(({ id, title }) => ({
     id,
     title: title(),
   }));
@@ -26,33 +39,55 @@ export function InstallationPage() {
       title={m.install_title()}
       description={m.install_description()}
       toc={tocItems}
-      next={{ title: "Badge", to: "/docs/components/badge" }}
+      next={{ title: m.colors_title(), to: "/docs/colors" }}
     >
-      <p className="border-l-4 border-primary bg-accent px-4 py-3 text-sm leading-relaxed">
+      {isWeb ? (
+        <WebSteps isReact={framework === "React"} />
+      ) : (
+        <DocsSection id="init" title={m.install_init_title()}>
+          <FrameworkCard title={platform.title()}>
+            <FrameworkMissing
+              text={m.install_missing({ name: framework })}
+              action={m.install_show_react()}
+            />
+          </FrameworkCard>
+        </DocsSection>
+      )}
+    </DocsPage>
+  );
+}
+
+/** Шаги установки для веба: команды одни для всех фреймворков. */
+function WebSteps({ isReact }: { isReact: boolean }) {
+  return (
+    <>
+      <Text size="sm" className="border-l-4 border-primary bg-accent px-4 py-3">
         <strong className="font-semibold">{m.install_tip_label()}</strong> {m.install_tip_text()}
-      </p>
+      </Text>
 
       <DocsSection id="init" title={m.install_init_title()}>
-        <p>{m.install_init_text()}</p>
+        <Text>{m.install_init_text()}</Text>
         <CodeBlock>npx jasro-ui init</CodeBlock>
-        <p>
-          {m.install_init_result_before()} <InlineCode>jasro.json</InlineCode>{" "}
-          {m.install_init_result_middle()} <InlineCode>jasro.css</InlineCode>{" "}
-          {m.install_init_result_after()}
-        </p>
+        {!isReact && <Text>{m.install_react_only()}</Text>}
+        <Text>
+          {m.install_init_result_before()} <Code>jasro.json</Code> {m.install_init_result_middle()}{" "}
+          <Code>jasro.css</Code> {m.install_init_result_after()}
+        </Text>
       </DocsSection>
 
       <DocsSection id="add-component" title={m.install_add_title()}>
-        <p>{m.install_add_text()}</p>
+        <Text>{m.install_add_text()}</Text>
         <CodeBlock>npx jasro-ui add button</CodeBlock>
-        <p>{m.install_add_list()}</p>
+        <Text>{m.install_add_list()}</Text>
         <CodeBlock>npx jasro-ui add</CodeBlock>
       </DocsSection>
 
       <DocsSection id="usage" title={m.install_usage_title()}>
-        <p>{m.install_usage_text()}</p>
-        <CodeBlock>{USAGE}</CodeBlock>
+        <Text>{m.install_usage_text()}</Text>
+        <FrameworkCard title={m.code_tab()}>
+          <FrameworkCode code={{ React: USAGE }} />
+        </FrameworkCard>
       </DocsSection>
-    </DocsPage>
+    </>
   );
 }

@@ -1,17 +1,15 @@
-import { Select } from "@jasro/select.tsx";
+import { Label } from "@jasro/label.tsx";
+import { Select, SelectItem } from "@jasro/select.tsx";
 
 export default function SelectLabel() {
   return (
-    <label className="grid w-full max-w-60 gap-2 text-sm font-medium">
-      Language
-      <Select defaultValue="">
-        <option value="" disabled>
-          Choose a language
-        </option>
-        <option value="en">English</option>
-        <option value="ru">Русский</option>
-        <option value="uz">O‘zbekcha</option>
+    <div className="grid w-full max-w-60 gap-2">
+      <Label htmlFor="select-language">Language</Label>
+      <Select id="select-language" placeholder="Choose a language">
+        <SelectItem value="en">English</SelectItem>
+        <SelectItem value="ru">Русский</SelectItem>
+        <SelectItem value="uz">O‘zbekcha</SelectItem>
       </Select>
-    </label>
+    </div>
   );
 }

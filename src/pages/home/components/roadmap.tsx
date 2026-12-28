@@ -1,4 +1,5 @@
 import { Badge } from "@jasro/badge.tsx";
+import { Heading, Text } from "@jasro/typography.tsx";
 
 import { SectionHeading } from "@/pages/home/components/section-heading.tsx";
 import { m } from "@/paraglide/messages.js";
@@ -21,10 +22,12 @@ export function Roadmap() {
             key={index}
             className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 border-t py-5 sm:grid-cols-[1fr_1fr_auto] sm:gap-x-12"
           >
-            <h3 className={`text-xl font-medium ${ready ? "" : "text-muted-foreground"}`}>
+            <Heading level={3} className={ready ? "" : "text-muted"}>
               {title()}
-            </h3>
-            <p className="text-muted-foreground max-sm:col-span-2 max-sm:row-start-2">{text()}</p>
+            </Heading>
+            <Text muted className="max-sm:col-span-2 max-sm:row-start-2">
+              {text()}
+            </Text>
             <Badge variant={ready ? "primary" : "outline"}>
               {ready ? m.plan_now() : m.plan_next()}
             </Badge>

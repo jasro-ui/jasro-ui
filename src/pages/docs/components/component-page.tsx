@@ -1,7 +1,12 @@
+import { Table } from "@jasro/table.tsx";
+import { Code, Text } from "@jasro/typography.tsx";
 import type { ComponentType } from "react";
 
-import { CodeBlock, DocsSection, InlineCode } from "@/pages/docs/components/docs-content.tsx";
-import { DocsPage, type PageLink } from "@/pages/docs/components/docs-page.tsx";
+import type { PageLink } from "@/components/page-nav.tsx";
+import { DocsSection } from "@/pages/docs/components/docs-content.tsx";
+import { DocsPage } from "@/pages/docs/components/docs-page.tsx";
+import { FrameworkCard, FrameworkCode } from "@/pages/docs/platform/framework-code.tsx";
+import { InstallCommand } from "@/pages/docs/platform/install-command.tsx";
 import { m } from "@/paraglide/messages.js";
 
 export interface ComponentSection {
@@ -9,6 +14,8 @@ export interface ComponentSection {
   title: () => string;
   /** Имя файла из папки examples без расширения. */
   example: string;
+  /** Тот же пример с анимацией: его включает переключатель в карточке. */
+  animated?: string;
   text?: () => string;
 }
 
@@ -43,6 +50,8 @@ export function ComponentPage({
   usage,
   example: Example,
   demo,
+  demoStill,
+  onDemoAnimationChange,
   sections,
   props = [],
   prev,
@@ -59,13 +68,23 @@ export function ComponentPage({
   /** Важное замечание под примером использования. */
   note?: string;
   usage: string;
-  example: ComponentType<{ name: string }>;
+  example: ComponentType<{
+    name: string;
+    animated?: string;
+    onAnimationChange?: (animated: boolean) => void;
+    hasHtml?: boolean;
+  }>;
   demo: string;
+  /** Тот же пример без анимации: в карточке появится переключатель. */
+  demoStill?: string;
+  onDemoAnimationChange?: (animated: boolean) => void;
   sections: ComponentSection[];
   props?: ComponentProp[];
   prev?: PageLink;
   next?: PageLink;
 }) {
+  // Компоненты на Base UI без скриптов не работают, поэтому HTML для них не показываем
+  const hasHtml = !baseUi;
   const toc = [
     { id: "installation", title: m.component_installation() },
     { id: "usage", title: m.component_usage() },
@@ -76,34 +95,42 @@ export function ComponentPage({
 
   return (
     <DocsPage title={name} description={description} toc={toc} prev={prev} next={next}>
-      <Example name={demo} />
+      <Example
+        name={demoStill ?? demo}
+        animated={demoStill && demo}
+        onAnimationChange={onDemoAnimationChange}
+        hasHtml={hasHtml}
+      />
 
       <DocsSection id="installation" title={m.component_installation()}>
-        <CodeBlock>{`npx jasro-ui add ${name.toLowerCase()}`}</CodeBlock>
+        <InstallCommand name={name.toLowerCase().replaceAll(" ", "-")} />
       </DocsSection>
 
       <DocsSection id="usage" title={m.component_usage()}>
-        <CodeBlock>{usage}</CodeBlock>
-        {note && <p>{note}</p>}
+        <FrameworkCard title={m.code_tab()}>
+          <FrameworkCode code={{ React: usage }} />
+        </FrameworkCard>
+        {note && <Text>{note}</Text>}
       </DocsSection>
 
       <DocsSection id="examples" title={m.component_examples()}>
-        {sections.map(({ id, title, text, example }) => (
+        {sections.map(({ id, title, text, example, animated }) => (
           <DocsSection key={id} id={id} title={title()} level={3}>
-            {text && <p>{text()}</p>}
-            <Example name={example} />
+            {text && <Text>{text()}</Text>}
+            <Example name={example} animated={animated} hasHtml={hasHtml} />
           </DocsSection>
         ))}
       </DocsSection>
 
       <DocsSection id="api-reference" title={m.component_api()}>
         {element && (
-          <p>
-            <InlineCode>{name}</InlineCode> {m.component_api_text({ element: `<${element}>` })}
-          </p>
+          <Text>
+            <Code>{name.replaceAll(" ", "")}</Code>{" "}
+            {m.component_api_text({ element: `<${element}>` })}
+          </Text>
         )}
         {baseUi && (
-          <p>
+          <Text>
             {m.component_base_ui()}{" "}
             <a
               href={`https://base-ui.com/react/components/${baseUi}`}
@@ -113,49 +140,45 @@ export function ComponentPage({
             >
               {m.component_base_ui_link()}
             </a>
-          </p>
+          </Text>
         )}
         {parts && (
           <dl className="w-full divide-y rounded-2xl border text-sm">
             {parts.map((part) => (
               <div key={part.name} className="grid gap-x-4 gap-y-1 p-3 sm:grid-cols-[13rem_1fr]">
                 <dt>
-                  <InlineCode>{part.name}</InlineCode>
+                  <Code>{part.name}</Code>
                 </dt>
                 <dd className="leading-6">{part.text()}</dd>
               </div>
             ))}
           </dl>
         )}
-        <div className="w-full overflow-x-auto rounded-2xl border">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr>
-                <th className="p-3 font-semibold">{m.component_api_prop()}</th>
-                <th className="p-3 font-semibold">{m.component_api_description()}</th>
-                <th className="p-3 font-semibold sm:whitespace-nowrap">
-                  {m.component_api_default()}
-                </th>
+        <Table>
+          <thead>
+            <tr>
+              <th>{m.component_api_prop()}</th>
+              <th>{m.component_api_description()}</th>
+              <th className="max-sm:whitespace-normal">{m.component_api_default()}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...props, classNameProp].map((prop) => (
+              <tr key={`${prop.name} ${prop.type}`} className="align-top">
+                <td className="whitespace-nowrap">
+                  <Code>{prop.name}</Code>
+                </td>
+                <td>
+                  <Text size="sm">{prop.text()}</Text>
+                  <Text size="xs" muted className="mt-1 font-mono">
+                    {prop.type}
+                  </Text>
+                </td>
+                <td className="font-mono text-xs leading-6">{prop.value ?? "–"}</td>
               </tr>
-            </thead>
-            <tbody>
-              {[...props, classNameProp].map((prop) => (
-                <tr key={prop.name} className="border-t align-top">
-                  <td className="p-3 whitespace-nowrap">
-                    <InlineCode>{prop.name}</InlineCode>
-                  </td>
-                  <td className="p-3">
-                    <p className="leading-6">{prop.text()}</p>
-                    <p className="mt-1 font-mono text-xs leading-5 text-muted-foreground">
-                      {prop.type}
-                    </p>
-                  </td>
-                  <td className="p-3 font-mono text-xs leading-6">{prop.value ?? "–"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </Table>
       </DocsSection>
     </DocsPage>
   );

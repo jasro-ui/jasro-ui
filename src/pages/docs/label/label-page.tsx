@@ -51,8 +51,8 @@ export function LabelPage() {
       demo="label-demo"
       sections={sections}
       props={props}
-      prev={{ title: "Input", to: "/docs/components/input" }}
-      next={{ title: "Radio", to: "/docs/components/radio" }}
+      prev={{ title: "Kbd", to: "/docs/components/kbd" }}
+      next={{ title: "Menubar", to: "/docs/components/menubar" }}
     />
   );
 }

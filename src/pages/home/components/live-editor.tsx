@@ -2,6 +2,7 @@ import { Badge, type BadgeProps } from "@jasro/badge.tsx";
 import { Button, type ButtonProps } from "@jasro/button.tsx";
 import { Card } from "@jasro/card.tsx";
 import { Input } from "@jasro/input.tsx";
+import { Text } from "@jasro/typography.tsx";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { type CSSProperties, type ReactNode, useState } from "react";
 
@@ -42,6 +43,15 @@ const Name = ({ children }: { children: string }) => (
   <span className="font-semibold text-foreground">{children}</span>
 );
 
+/** Все скругления темы: производные считаются от основного только в :root, поэтому здесь задаём каждое. */
+const radiusTokens = (radius: number) =>
+  ({
+    "--jasro-radius": `${radius}px`,
+    "--jasro-radius-sm": `${radius * 0.75}px`,
+    "--jasro-radius-lg": `${radius * 1.25}px`,
+    "--jasro-radius-xl": `${radius * 1.6}px`,
+  }) as CSSProperties;
+
 /** Витрина библиотеки: значения в коде можно менять, живой пример рядом сразу обновляется. */
 export function LiveEditor() {
   const [badge, setBadge] = useState<NonNullable<BadgeProps["variant"]>>("soft");
@@ -53,7 +63,7 @@ export function LiveEditor() {
   return (
     <section className="mx-auto w-full max-w-6xl px-4 sm:px-6">
       <div className="grid overflow-hidden rounded-2xl border lg:grid-cols-[1.15fr_1fr]">
-        <div className="flex min-w-0 flex-col bg-surface font-mono text-[13px] leading-7 text-muted-foreground [font-variant-ligatures:none] max-lg:order-2 max-lg:border-t lg:border-r">
+        <div className="flex min-w-0 flex-col bg-surface font-mono text-sm/7 text-muted-foreground [font-variant-ligatures:none] max-lg:order-2 max-lg:border-t lg:border-r">
           <p className="border-b px-5 py-2 text-xs leading-5">subscribe.tsx</p>
           <div className="overflow-x-auto px-5 py-4">
             <Line>
@@ -140,7 +150,7 @@ export function LiveEditor() {
 
         <div
           className="flex min-h-80 flex-col items-center justify-center gap-6 p-6 sm:p-10"
-          style={{ "--jasro-radius": `${radius}px` } as CSSProperties}
+          style={radiusTokens(radius)}
         >
           <Card className="flex w-full max-w-sm flex-col items-start gap-4">
             <Badge variant={badge}>{m.play_badge()}</Badge>
@@ -149,9 +159,9 @@ export function LiveEditor() {
               {m.play_button()}
             </Button>
           </Card>
-          <p className="max-w-sm text-center text-sm text-balance text-muted-foreground">
+          <Text size="sm" muted className="max-w-sm text-center text-balance">
             {m.play_hint()}
-          </p>
+          </Text>
         </div>
       </div>
     </section>

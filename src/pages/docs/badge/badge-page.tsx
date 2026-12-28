@@ -6,12 +6,14 @@ import {
   type ComponentProp,
   type ComponentSection,
 } from "@/pages/docs/components/component-page.tsx";
+import { badgeSamples } from "@/pages/docs/platform/samples.ts";
 import { m } from "@/paraglide/messages.js";
 
 // Исходник каждого примера показывается на вкладке «Код»
 const Example = createExamples(
   import.meta.glob<ComponentType>("./examples/*.tsx", { eager: true, import: "default" }),
   import.meta.glob<string>("./examples/*.tsx", { eager: true, query: "?raw", import: "default" }),
+  { "badge-demo": badgeSamples },
 );
 
 const USAGE = `import { Badge } from "@/components/ui/badge";
@@ -57,8 +59,8 @@ export function BadgePage() {
       demo="badge-demo"
       sections={sections}
       props={props}
-      prev={{ title: m.install_title(), to: "/docs/installation" }}
-      next={{ title: "Button", to: "/docs/components/button" }}
+      prev={{ title: "Avatar", to: "/docs/components/avatar" }}
+      next={{ title: "Breadcrumb", to: "/docs/components/breadcrumb" }}
     />
   );
 }

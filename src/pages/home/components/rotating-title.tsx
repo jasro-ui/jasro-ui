@@ -70,7 +70,7 @@ export function RotatingTitle() {
         onMouseEnter={() => (hovered.current = true)}
         onMouseLeave={() => (hovered.current = false)}
       >
-        <span className="block">{m.home_title_start()}</span>
+        <span className="block text-muted">{m.home_title_start()}</span>
         <span className="grid">
           {/* Невидимые копии держат высоту самой длинной фразы, чтобы страница не прыгала */}
           {endings.map((ending) => (

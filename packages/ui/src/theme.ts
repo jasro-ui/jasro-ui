@@ -24,6 +24,14 @@ export const THEME = `/* Jasro theme. This file is yours: change any value.
   --color-primary-fg: var(--jasro-primary-fg);
   --color-danger: var(--jasro-danger);
   --color-danger-fg: var(--jasro-danger-fg);
+
+  /* The thickness of every border and divider. */
+  --default-border-width: var(--jasro-line-width);
+
+  /* See-through fills made of the text color: fields, quiet buttons, their hover. */
+  --color-faint: color-mix(in oklab, var(--jasro-fg) 3%, transparent);
+  --color-soft: color-mix(in oklab, var(--jasro-fg) 8%, transparent);
+  --color-strong: color-mix(in oklab, var(--jasro-fg) 13%, transparent);
 }
 
 :root {
@@ -38,7 +46,20 @@ export const THEME = `/* Jasro theme. This file is yours: change any value.
   --jasro-primary-fg: #ffffff;
   --jasro-danger: #b42323;
   --jasro-danger-fg: #ffffff;
+
+  --jasro-line-width: 1px;
+
+  /* Corners: change the first one and the others follow. */
   --jasro-radius: 10px;
+  --jasro-radius-sm: calc(var(--jasro-radius) * 0.75); /* items, badges */
+  --jasro-radius-lg: calc(var(--jasro-radius) * 1.25); /* menus, messages */
+  --jasro-radius-xl: calc(var(--jasro-radius) * 1.6); /* cards, dialogs */
+
+  /* Animations: set all three speeds to 0ms to turn them off everywhere. */
+  --jasro-speed-fast: 120ms;
+  --jasro-speed: 200ms;
+  --jasro-speed-slow: 300ms;
+  --jasro-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme="dark"] {

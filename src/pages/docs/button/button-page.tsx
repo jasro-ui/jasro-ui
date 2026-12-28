@@ -6,12 +6,14 @@ import {
   type ComponentProp,
   type ComponentSection,
 } from "@/pages/docs/components/component-page.tsx";
+import { buttonSamples } from "@/pages/docs/platform/samples.ts";
 import { m } from "@/paraglide/messages.js";
 
 // Исходник каждого примера показывается на вкладке «Код»
 const Example = createExamples(
   import.meta.glob<ComponentType>("./examples/*.tsx", { eager: true, import: "default" }),
   import.meta.glob<string>("./examples/*.tsx", { eager: true, query: "?raw", import: "default" }),
+  { "button-demo": buttonSamples },
 );
 
 const USAGE = `import { Button } from "@/components/ui/button";
@@ -44,6 +46,7 @@ const sections: ComponentSection[] = [
     text: m.button_loading_text,
   },
   { id: "disabled", title: m.component_disabled, example: "button-disabled" },
+  { id: "link", title: m.button_link_title, example: "button-link", text: m.button_link_text },
 ];
 
 const props: ComponentProp[] = [
@@ -81,7 +84,7 @@ export function ButtonPage() {
       demo="button-demo"
       sections={sections}
       props={props}
-      prev={{ title: "Badge", to: "/docs/components/badge" }}
+      prev={{ title: "Breadcrumb", to: "/docs/components/breadcrumb" }}
       next={{ title: "Card", to: "/docs/components/card" }}
     />
   );

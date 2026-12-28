@@ -5,9 +5,9 @@ import { twMerge } from "tailwind-merge";
 
 // A native checkbox: keyboard, forms and screen readers work by themselves. The mark is ::before.
 const base = `grid size-4.5 shrink-0 cursor-pointer appearance-none place-content-center
-  rounded-[min(calc(var(--jasro-radius)*0.5),6px)] border border-field bg-fg/3 transition
-  duration-120 before:size-2.75 before:scale-50 before:bg-primary-fg before:opacity-0
-  before:transition before:duration-120 before:content-['']
+  rounded-[min(calc(var(--jasro-radius)*0.5),6px)] border border-field bg-faint transition
+  duration-(--jasro-speed-fast) before:size-2.75 before:scale-50 before:bg-primary-fg before:opacity-0
+  before:transition before:duration-(--jasro-speed-fast) before:content-['']
   before:[clip-path:polygon(14%_44%,0_58%,38%_96%,100%_20%,86%_6%,38%_68%)]
   enabled:hover:border-primary checked:border-primary checked:bg-primary checked:before:scale-100
   checked:before:opacity-100 indeterminate:border-primary indeterminate:bg-primary

@@ -2,6 +2,8 @@ import { Badge } from "@jasro/badge.tsx";
 import { Button } from "@jasro/button.tsx";
 import { Card } from "@jasro/card.tsx";
 import { Input } from "@jasro/input.tsx";
+import { Kbd } from "@jasro/kbd.tsx";
+import { Heading, Text } from "@jasro/typography.tsx";
 import type { CSSProperties, ReactNode } from "react";
 
 import { SectionHeading } from "@/pages/home/components/section-heading.tsx";
@@ -52,10 +54,12 @@ function Tile({
     <li className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border ${className}`}>
       <div className="flex min-h-64 flex-1 border-b bg-surface">{children}</div>
       <div className="p-6">
-        <h3 className="font-medium">{title}</h3>
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-pretty text-muted-foreground">
+        <Heading level={3} size={4}>
+          {title}
+        </Heading>
+        <Text size="sm" muted className="mt-2 max-w-lg">
           {text}
-        </p>
+        </Text>
       </div>
     </li>
   );
@@ -106,8 +110,10 @@ export function Details() {
               >
                 <Card className="w-full max-w-60">
                   <Badge variant="soft">{name}</Badge>
-                  <p className="mt-4 font-medium">{m.details_themes_card()}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{m.details_themes_note()}</p>
+                  <Text className="mt-4 font-medium">{m.details_themes_card()}</Text>
+                  <Text size="sm" muted className="mt-1">
+                    {m.details_themes_note()}
+                  </Text>
                   <div className="mt-5 flex gap-2">
                     <Button size="sm">{m.details_themes_action()}</Button>
                     <Button size="sm" variant="ghost">
@@ -143,9 +149,7 @@ export function Details() {
           className="lg:col-span-5"
         >
           <div className="m-auto flex flex-wrap items-center justify-center gap-6 p-6">
-            <kbd className="rounded-lg border border-b-3 bg-background px-3 py-1.5 font-mono text-sm">
-              Tab
-            </kbd>
+            <Kbd className="h-8 px-3 text-sm">Tab</Kbd>
             <div className="flex gap-3">
               <Button className="outline-2 outline-offset-2 outline-primary">
                 {m.details_keyboard_save()}

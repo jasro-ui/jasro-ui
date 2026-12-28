@@ -1,12 +1,14 @@
 // Packs components/<platform>/* into registry/<platform>/*.json, the format the CLI downloads.
 // A component is every file with its name, for example button.tsx. Styles are Tailwind classes.
+// Blocks are ready parts of pages, they lie in components/<platform>/blocks.
 // npm packages and other Jasro components it needs are read from its imports.
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SERVICE_FILES = new Set(["index.json", "tsconfig.json"]);
+const BLOCKS = "blocks";
+const SERVICE_FILES = new Set(["index.json", "tsconfig.json", BLOCKS]);
 const PROVIDED = new Set(["react", "react-dom"]);
 const IMPORT = /^\s*(?:import|export)\s(?:[^;"']*?\sfrom\s+)?["']([^"']+)["']/gm;
 
@@ -21,22 +23,37 @@ const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
 function build(platform) {
   const from = path.join(root, "components", platform);
   const to = path.join(root, "registry", platform);
-  const descriptions = JSON.parse(readFileSync(path.join(from, "index.json"), "utf8"));
-  const files = readdirSync(from).filter((file) => !SERVICE_FILES.has(file)).sort().reverse();
+  const describe = (folder) => {
+    const file = path.join(from, folder, "index.json");
+    return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+  };
+  const listFiles = (folder) =>
+    existsSync(path.join(from, folder))
+      ? readdirSync(path.join(from, folder)).filter((file) => !SERVICE_FILES.has(file)).sort().reverse()
+      : [];
+  const blocks = describe(BLOCKS);
+  const components = describe("");
+  const descriptions = { ...components, ...blocks };
+  // Always with "/": the same path goes into the registry on Windows.
+  const files = [...listFiles(""), ...listFiles(BLOCKS).map((file) => `${BLOCKS}/${file}`)];
+
+  for (const name of Object.keys(blocks)) {
+    if (Object.hasOwn(components, name)) fail(`${platform}: "${name}" is both a component and a block`);
+  }
 
   for (const file of files) {
     if (/\.css$|^css\.d\.ts$/.test(file)) fail(`${platform}/${file}: styles are Tailwind classes in the component, delete this file`);
-    if (!Object.hasOwn(descriptions, nameOf(file))) fail(`${platform}/${file}: add "${nameOf(file)}" to components/${platform}/index.json`);
+    if (!Object.hasOwn(descriptions, nameOf(file))) fail(`${platform}/${file}: add "${nameOf(file)}" to the index.json next to it`);
   }
 
   rmSync(to, { recursive: true, force: true });
   mkdirSync(to, { recursive: true });
   for (const [name, description] of Object.entries(descriptions)) {
     const own = files.filter((file) => nameOf(file) === name);
-    if (own.length === 0) fail(`components/${platform}/index.json lists "${name}", but there is no such file`);
+    if (own.length === 0) fail(`components/${platform}: index.json lists "${name}", but there is no such file`);
 
     const dependencies = new Set();
-    const components = new Set();
+    const needed = new Set();
     // Windows editors may save CRLF; users should get the same files either way.
     const packed = own.map((file) => ({ path: file, content: readFileSync(path.join(from, file), "utf8").replaceAll("\r\n", "\n") }));
     for (const { path: file, content } of packed) {
@@ -46,16 +63,20 @@ function build(platform) {
           if (!PROVIDED.has(packageOf(specifier))) dependencies.add(packageOf(specifier));
         } else if (nameOf(specifier) !== name) {
           if (!Object.hasOwn(descriptions, nameOf(specifier))) fail(`${platform}/${file} imports "${specifier}", which is not a component`);
-          components.add(nameOf(specifier));
+          needed.add(nameOf(specifier));
         }
       }
     }
-    const item = { name, description, dependencies: [...dependencies], components: [...components], files: packed };
+    const item = { name, description, dependencies: [...dependencies], components: [...needed], files: packed };
     writeFileSync(path.join(to, `${name}.json`), toJson(item));
   }
-  const index = Object.entries(descriptions).map(([name, description]) => ({ name, description }));
+  const index = Object.entries(descriptions).map(([name, description]) => ({
+    name,
+    description,
+    ...(Object.hasOwn(blocks, name) && { type: "block" }),
+  }));
   writeFileSync(path.join(to, "index.json"), toJson(index));
-  console.log(`✔ ${platform}: ${index.length} components`);
+  console.log(`✔ ${platform}: ${index.length} components and blocks`);
 }
 
 for (const platform of readdirSync(path.join(root, "components"))) build(platform);

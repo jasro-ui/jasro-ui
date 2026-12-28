@@ -30,6 +30,7 @@
   ],
   "devDependencies": {
     "@base-ui/react": "^1.10.0",
+    "@icons-pack/react-simple-icons": "^13.16.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "react": "^19.3.1",

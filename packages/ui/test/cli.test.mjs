@@ -114,3 +114,14 @@ test("the registry is packed from components/react, with imports turned into dep
   assert.deepEqual(item.dependencies, ["tailwind-merge"]);
   assert.deepEqual(item.components, []);
 });
+
+test("add copies a block together with the components it needs", () => {
+  const dir = project();
+  run(dir, "init", "-y");
+  assert.equal(run(dir, "add", "login").code, 0);
+  const block = read(dir, "src/components/ui/blocks/login.tsx");
+  for (const [, name] of block.matchAll(/from "\.\.\/([\w-]+)"/g)) {
+    assert.ok(existsSync(path.join(dir, `src/components/ui/${name}.tsx`)), name);
+  }
+  assert.match(run(dir, "add").out, /Components:[^]*button[^]*Blocks:[^]*login/);
+});

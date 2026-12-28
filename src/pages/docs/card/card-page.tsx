@@ -37,7 +37,7 @@ export function CardPage() {
       sections={sections}
 
       prev={{ title: "Button", to: "/docs/components/button" }}
-      next={{ title: "Checkbox", to: "/docs/components/checkbox" }}
+      next={{ title: "Carousel", to: "/docs/components/carousel" }}
     />
   );
 }

@@ -1,4 +1,12 @@
-import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
+import { Heading } from "@jasro/typography.tsx";
+import {
+  createRootRoute,
+  HeadContent,
+  Link,
+  Outlet,
+  Scripts,
+  useLocation,
+} from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { SiteHeader } from "@/components/site-header.tsx";
@@ -46,10 +54,12 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function RootLayout() {
   useSmoothScroll();
+  // Блок на весь экран показываем как отдельную страницу, без шапки сайта
+  const isBlockView = useLocation({ select: ({ pathname }) => pathname.startsWith("/view/") });
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
+      {!isBlockView && <SiteHeader />}
       <Outlet />
     </div>
   );
@@ -58,7 +68,7 @@ function RootLayout() {
 function NotFound() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
-      <h1 className="text-3xl font-semibold tracking-tight">{m.not_found_title()}</h1>
+      <Heading level={1}>{m.not_found_title()}</Heading>
       <Link to="/" className="font-semibold text-primary underline underline-offset-4">
         {m.not_found_back()}
       </Link>

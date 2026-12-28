@@ -1,9 +1,9 @@
-import { Select } from "@jasro/select.tsx";
+import { Select, SelectItem } from "@jasro/select.tsx";
 
 export default function SelectDisabled() {
   return (
-    <Select className="max-w-60" disabled aria-label="Currency">
-      <option>US dollar</option>
+    <Select className="max-w-60" defaultValue="usd" disabled aria-label="Currency">
+      <SelectItem value="usd">US dollar</SelectItem>
     </Select>
   );
 }

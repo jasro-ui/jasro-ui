@@ -1,4 +1,5 @@
 import { Button } from "@jasro/button.tsx";
+import { Heading, Text } from "@jasro/typography.tsx";
 import { ArrowRightIcon, CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -9,7 +10,7 @@ import { m } from "@/paraglide/messages.js";
 /** Ответ команды в терминале. */
 function Output({ lines }: { lines: string[] }) {
   return (
-    <ul className="flex flex-col gap-2 px-1 font-mono text-[13px] text-muted-foreground">
+    <ul className="flex flex-col gap-2 px-1 font-mono text-sm text-muted-foreground">
       {lines.map((line) => (
         <li key={line} className="flex items-center gap-2">
           <CheckIcon className="size-3.5 shrink-0 text-foreground" />
@@ -46,7 +47,7 @@ const steps: { title: () => string; text: () => string; visual: () => ReactNode 
     text: m.how_edit_text,
     visual: () => (
       <>
-        <div className="overflow-hidden rounded-lg border bg-background py-1.5 font-mono text-[13px] leading-6">
+        <div className="overflow-hidden rounded-lg border bg-background py-1.5 font-mono text-sm leading-6">
           <p className="truncate px-3 text-muted-foreground line-through">
             rounded-(--jasro-radius)
           </p>
@@ -74,13 +75,13 @@ export function LibraryInfo() {
               {visual()}
             </div>
             <div className="p-6">
-              <h3 className="font-medium">
+              <Heading level={3} size={4}>
                 <span className="mr-2 text-muted-foreground tabular-nums">{index + 1}</span>
                 {title()}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
+              </Heading>
+              <Text size="sm" muted className="mt-2">
                 {text()}
-              </p>
+              </Text>
             </div>
           </li>
         ))}

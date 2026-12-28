@@ -10,13 +10,12 @@ const viewport = "fixed inset-x-4 bottom-4 z-50 sm:right-6 sm:bottom-6 sm:left-a
 
 // Messages lie in a stack and unfold on hover or focus. Base UI counts their places and sizes.
 const root = `absolute right-0 bottom-0 z-[calc(100-var(--toast-index))] h-(--stack-height) w-full
-  origin-bottom rounded-[calc(var(--jasro-radius)*1.2)] border border-line bg-bg text-fg shadow-lg
+  origin-bottom rounded-(--jasro-radius-lg) border border-line bg-bg text-fg shadow-lg
   shadow-black/8 select-none
   [--gap:0.625rem] [--stack-height:var(--toast-frontmost-height,var(--toast-height))]
   [--scale:calc(max(0,1-(var(--toast-index)*0.06)))]
   [--place:calc(var(--toast-offset-y)*-1-var(--toast-index)*var(--gap)+var(--toast-swipe-movement-y))]
   transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-var(--toast-index)*0.625rem-(1-var(--scale))*var(--stack-height)))_scale(var(--scale))]
-  transition-[transform,opacity,height] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]
   after:absolute after:top-full after:left-0 after:h-3 after:w-full after:content-['']
   focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
   data-expanded:h-(--toast-height)
@@ -25,18 +24,22 @@ const root = `absolute right-0 bottom-0 z-[calc(100-var(--toast-index))] h-(--st
   data-ending-style:opacity-0
   [&[data-ending-style]:not([data-limited],[data-swipe-direction])]:transform-[translateY(150%)]
   data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+150%))]
-  data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--place))]
-  motion-reduce:transition-none`;
+  data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--place))]`;
 
-const content = `flex h-full items-center gap-3 overflow-hidden p-4 text-sm transition-opacity
-  duration-200 data-behind:opacity-0 data-expanded:opacity-100`;
+const rootMotion = `transition-[transform,opacity,height] duration-(--jasro-speed-slow)
+  ease-(--jasro-ease) motion-reduce:transition-none`;
 
-const action = `h-7 shrink-0 cursor-pointer rounded-[calc(var(--jasro-radius)*0.8)] border border-fg/6
-  bg-fg/8 px-2.5 pb-px text-[13px] font-medium hover:bg-fg/13 focus-visible:outline-2
+const content = `flex h-full items-center gap-3 overflow-hidden p-4 text-sm data-behind:opacity-0
+  data-expanded:opacity-100`;
+
+const contentMotion = "transition-opacity duration-(--jasro-speed) motion-reduce:transition-none";
+
+const action = `h-7 shrink-0 cursor-pointer rounded-(--jasro-radius-sm) border border-soft
+  bg-soft px-2.5 pb-px text-[13px] font-medium hover:bg-strong focus-visible:outline-2
   focus-visible:outline-primary pointer-coarse:h-9`;
 
 const close = `-my-1 -mr-1.5 grid size-7 shrink-0 cursor-pointer place-items-center
-  rounded-[calc(var(--jasro-radius)*0.8)] text-muted hover:bg-fg/8 hover:text-fg
+  rounded-(--jasro-radius-sm) text-muted hover:bg-soft hover:text-fg
   focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:size-9`;
 
 export interface ToasterProps {
@@ -46,6 +49,8 @@ export interface ToasterProps {
   limit?: number;
   /** The name of the close button for screen readers. */
   closeLabel?: string;
+  /** Messages slide in and the stack unfolds softly. */
+  animated?: boolean;
   className?: string;
 }
 
@@ -54,25 +59,26 @@ export function Toaster({
   timeout = 5000,
   limit = 3,
   closeLabel = "Close",
+  animated = true,
   className,
 }: ToasterProps) {
   return (
     <Base.Provider toastManager={toast} timeout={timeout} limit={limit}>
       <Base.Portal>
         <Base.Viewport className={twMerge(viewport, className)}>
-          <ToastList closeLabel={closeLabel} />
+          <ToastList closeLabel={closeLabel} animated={animated} />
         </Base.Viewport>
       </Base.Portal>
     </Base.Provider>
   );
 }
 
-function ToastList({ closeLabel }: { closeLabel: string }) {
+function ToastList({ closeLabel, animated }: { closeLabel: string; animated: boolean }) {
   const { toasts } = Base.useToastManager();
 
   return toasts.map((item) => (
-    <Base.Root key={item.id} toast={item} swipeDirection={["down", "right"]} className={root}>
-      <Base.Content className={content}>
+    <Base.Root key={item.id} toast={item} swipeDirection={["down", "right"]} className={twMerge(root, animated && rootMotion)}>
+      <Base.Content className={twMerge(content, animated && contentMotion)}>
         <div className="min-w-0 flex-1">
           <Base.Title className={twMerge("font-medium", item.type === "error" && "text-danger")} />
           <Base.Description className="mt-0.5 text-muted" />

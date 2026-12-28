@@ -1,7 +1,9 @@
-import { CheckIcon, CopyIcon } from "lucide-react";
+import { Heading } from "@jasro/typography.tsx";
 import type { ReactNode } from "react";
 
+import { MorphIcon } from "@/components/morph-icon.tsx";
 import { useCopy } from "@/hooks/use-copy.ts";
+import { highlight, type TokenKind } from "@/lib/highlight.ts";
 import { m } from "@/paraglide/messages.js";
 
 /** Раздел статьи: заголовок с якорем для оглавления. */
@@ -16,17 +18,9 @@ export function DocsSection({
   level?: 2 | 3;
   children: ReactNode;
 }) {
-  const Heading = level === 2 ? "h2" : "h3";
   return (
     <section className="flex w-full flex-col items-start gap-4">
-      <Heading
-        id={id}
-        className={
-          level === 2
-            ? "scroll-mt-24 text-xl font-semibold tracking-tight"
-            : "scroll-mt-24 text-base font-semibold tracking-tight"
-        }
-      >
+      <Heading id={id} level={level} className="scroll-mt-32 lg:scroll-mt-24">
         {title}
       </Heading>
       {children}
@@ -34,11 +28,16 @@ export function DocsSection({
   );
 }
 
-export function InlineCode({ children }: { children: ReactNode }) {
-  return (
-    <code className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[0.85em]">{children}</code>
-  );
-}
+const tokenColors: Record<TokenKind, string> = {
+  comment: "text-code-comment",
+  string: "text-code-string",
+  keyword: "text-code-keyword",
+  number: "text-code-number",
+  function: "text-code-function",
+  type: "text-code-type",
+  tag: "text-code-tag",
+  attribute: "text-code-attribute",
+};
 
 export function CodeBlock({ children, className }: { children: string; className?: string }) {
   const { copied, copy } = useCopy();
@@ -48,7 +47,17 @@ export function CodeBlock({ children, className }: { children: string; className
       <pre
         className={`max-h-112 w-full overflow-auto rounded-lg border bg-surface py-3.5 pr-12 pl-4 font-mono text-sm leading-6 ${className ?? ""}`}
       >
-        <code>{children}</code>
+        <code>
+          {highlight(children).map(({ text, kind }, index) =>
+            kind ? (
+              <span key={index} className={tokenColors[kind]}>
+                {text}
+              </span>
+            ) : (
+              text
+            ),
+          )}
+        </code>
       </pre>
       <button
         type="button"
@@ -56,7 +65,7 @@ export function CodeBlock({ children, className }: { children: string; className
         aria-label={m.copy_code()}
         onClick={() => copy(children)}
       >
-        {copied ? <CheckIcon /> : <CopyIcon />}
+        <MorphIcon icon="copy" done={copied} />
       </button>
     </div>
   );

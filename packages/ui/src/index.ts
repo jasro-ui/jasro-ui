@@ -11,8 +11,8 @@ const HELP = `jasro - UI components you copy into your project and own
 
 Usage
   npx jasro-ui init                 set up jasro in this project
-  npx jasro-ui add <component...>   copy components into this project
-  npx jasro-ui add                  list available components
+  npx jasro-ui add <name...>        copy components and blocks into this project
+  npx jasro-ui add                  list available components and blocks
 
 Options
   -y, --yes          accept defaults, ask nothing

@@ -33,6 +33,7 @@ const props: ComponentProp[] = [
   { name: "defaultChecked", type: `boolean`, value: `false`, text: m.prop_default_checked },
   { name: "aria-invalid", type: `boolean`, value: `false`, text: m.prop_choice_invalid },
   { name: "disabled", type: `boolean`, value: `false`, text: m.prop_disabled },
+  { name: "animated", type: `boolean`, value: `true`, text: m.prop_animated },
 ];
 
 export function SwitchPage() {
@@ -44,10 +45,11 @@ export function SwitchPage() {
       usage={USAGE}
       example={Example}
       demo="switch-demo"
+      demoStill="switch-still"
       sections={sections}
       props={props}
-      prev={{ title: "Select", to: "/docs/components/select" }}
-      next={{ title: "Tabs", to: "/docs/components/tabs" }}
+      prev={{ title: "Slider", to: "/docs/components/slider" }}
+      next={{ title: "Table", to: "/docs/components/table" }}
     />
   );
 }

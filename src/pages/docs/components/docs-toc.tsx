@@ -51,7 +51,7 @@ export function DocsToc({ items }: { items: TocItem[] }) {
 
   return (
     <aside className="sticky top-16 hidden h-[calc(100svh-4rem)] flex-col gap-8 overflow-y-auto px-6 pt-8 pb-8 xl:flex">
-      <nav aria-label={m.toc_title()} className="px-6 text-[0.8rem]">
+      <nav aria-label={m.toc_title()} className="px-6 text-sm">
         <h2 className="pb-4 text-xs font-medium text-muted-foreground">{m.toc_title()}</h2>
         <ul className="flex flex-col gap-2">
           {items.map(({ id, title }) => (

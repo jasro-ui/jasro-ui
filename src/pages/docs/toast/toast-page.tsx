@@ -1,5 +1,5 @@
 import { Toaster } from "@jasro/toast.tsx";
-import type { ComponentType } from "react";
+import { type ComponentType, useState } from "react";
 
 import { createExamples } from "@/pages/docs/components/component-example.tsx";
 import {
@@ -50,9 +50,18 @@ const props: ComponentProp[] = [
   { name: "type", type: `"error" | string`, text: m.prop_toast_type },
   { name: "timeout", type: `number`, value: `5000`, text: m.prop_toast_timeout },
   { name: "limit", type: `number`, value: `3`, text: m.prop_toast_limit },
+  {
+    name: "animated",
+    type: `boolean`,
+    value: `true`,
+    text: () => m.prop_animated_part({ part: "Toaster" }),
+  },
 ];
 
 export function ToastPage() {
+  // В примере без анимации есть свой Toaster, а на странице должен быть один
+  const [animated, setAnimated] = useState(true);
+
   return (
     <>
       <ComponentPage
@@ -64,12 +73,14 @@ export function ToastPage() {
         usage={USAGE}
         example={Example}
         demo="toast-demo"
+        demoStill="toast-still"
+        onDemoAnimationChange={setAnimated}
         sections={sections}
         props={props}
         prev={{ title: "Textarea", to: "/docs/components/textarea" }}
-        next={{ title: "Tooltip", to: "/docs/components/tooltip" }}
+        next={{ title: "Toggle Group", to: "/docs/components/toggle-group" }}
       />
-      <Toaster closeLabel={m.toaster_close()} />
+      {animated && <Toaster closeLabel={m.toaster_close()} />}
     </>
   );
 }

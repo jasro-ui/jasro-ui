@@ -49,6 +49,12 @@ const props: ComponentProp[] = [
   { name: "open", type: `boolean`, text: m.prop_dialog_open },
   { name: "onOpenChange", type: `(open: boolean) => void`, text: m.prop_dialog_on_open_change },
   { name: "render", type: `ReactElement`, text: m.prop_dialog_render },
+  {
+    name: "animated",
+    type: `boolean`,
+    value: `true`,
+    text: () => m.prop_animated_part({ part: "DialogContent" }),
+  },
 ];
 
 export function DialogPage() {
@@ -62,9 +68,10 @@ export function DialogPage() {
       usage={USAGE}
       example={Example}
       demo="dialog-demo"
+      demoStill="dialog-still"
       sections={sections}
       props={props}
-      prev={{ title: "Checkbox", to: "/docs/components/checkbox" }}
+      prev={{ title: "Date Picker", to: "/docs/components/date-picker" }}
       next={{ title: "Dropdown", to: "/docs/components/dropdown" }}
     />
   );

@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import { createExamples } from "@/pages/docs/components/component-example.tsx";
 import {
   ComponentPage,
+  type ComponentPart,
   type ComponentProp,
   type ComponentSection,
 } from "@/pages/docs/components/component-page.tsx";
@@ -14,11 +15,11 @@ const Example = createExamples(
   import.meta.glob<string>("./examples/*.tsx", { eager: true, query: "?raw", import: "default" }),
 );
 
-const USAGE = `import { Select } from "@/components/ui/select";
+const USAGE = `import { Select, SelectItem } from "@/components/ui/select";
 
 <Select defaultValue="uz">
-  <option value="uz">Uzbekistan</option>
-  <option value="kz">Kazakhstan</option>
+  <SelectItem value="uz">Uzbekistan</SelectItem>
+  <SelectItem value="kz">Kazakhstan</SelectItem>
 </Select>`;
 
 const sections: ComponentSection[] = [
@@ -38,9 +39,22 @@ const sections: ComponentSection[] = [
   { id: "disabled", title: m.component_disabled, example: "select-disabled" },
 ];
 
+const parts: ComponentPart[] = [
+  { name: "SelectItem", text: m.part_select_item },
+  { name: "SelectGroup", text: m.part_select_group },
+];
+
 const props: ComponentProp[] = [
-  { name: "children", type: `ReactNode`, text: m.prop_select_children },
+  { name: "placeholder", type: `ReactNode`, text: m.prop_select_placeholder },
   { name: "defaultValue", type: `string`, text: m.prop_select_default },
+  { name: "value", type: `string | null`, text: m.prop_select_value },
+  {
+    name: "onValueChange",
+    type: `(value: string | null) => void`,
+    text: m.prop_select_change,
+  },
+  { name: "name", type: `string`, text: m.prop_select_name },
+  { name: "animated", type: `boolean`, value: `true`, text: m.prop_animated },
   { name: "aria-invalid", type: `boolean`, value: `false`, text: m.prop_input_invalid },
   { name: "disabled", type: `boolean`, value: `false`, text: m.prop_disabled },
 ];
@@ -50,14 +64,16 @@ export function SelectPage() {
     <ComponentPage
       name="Select"
       description={m.select_description()}
-      element="select"
+      baseUi="select"
+      parts={parts}
       usage={USAGE}
       example={Example}
       demo="select-demo"
+      demoStill="select-still"
       sections={sections}
       props={props}
-      prev={{ title: "Radio", to: "/docs/components/radio" }}
-      next={{ title: "Switch", to: "/docs/components/switch" }}
+      prev={{ title: "Scroll Area", to: "/docs/components/scroll-area" }}
+      next={{ title: "Separator", to: "/docs/components/separator" }}
     />
   );
 }

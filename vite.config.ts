@@ -13,29 +13,72 @@ import inlang from "./project.inlang/settings.json" with { type: "json" };
  */
 const localizedPages = [
   "/",
+  "/blocks/login",
+  "/blocks/signup",
+  "/blocks/verify-code",
+  "/blocks/forgot-password",
+  "/blocks/reset-password",
+  "/blocks/dashboard",
+  "/blocks/settings",
+  "/blocks/hero",
+  "/blocks/pricing",
   "/docs/installation",
+  "/docs/colors",
+  "/docs/components/accordion",
+  "/docs/components/alert",
+  "/docs/components/avatar",
   "/docs/components/badge",
+  "/docs/components/breadcrumb",
   "/docs/components/button",
   "/docs/components/card",
+  "/docs/components/carousel",
   "/docs/components/checkbox",
+  "/docs/components/combobox",
+  "/docs/components/command",
+  "/docs/components/context-menu",
+  "/docs/components/date-picker",
   "/docs/components/dialog",
   "/docs/components/dropdown",
+  "/docs/components/file-upload",
+  "/docs/components/hover-card",
   "/docs/components/input",
+  "/docs/components/input-otp",
+  "/docs/components/kbd",
   "/docs/components/label",
+  "/docs/components/menubar",
+  "/docs/components/pagination",
+  "/docs/components/popover",
+  "/docs/components/progress",
   "/docs/components/radio",
+  "/docs/components/scroll-area",
   "/docs/components/select",
+  "/docs/components/separator",
+  "/docs/components/sheet",
+  "/docs/components/skeleton",
+  "/docs/components/slider",
   "/docs/components/switch",
+  "/docs/components/table",
   "/docs/components/tabs",
   "/docs/components/textarea",
   "/docs/components/toast",
+  "/docs/components/toggle-group",
   "/docs/components/tooltip",
+  "/docs/components/typography",
 ];
 
-/** Перенаправления: собираем, но в sitemap.xml не показываем. */
-const redirectPages = ["/docs"];
-
-/** Пробные страницы: тоже собираем без sitemap.xml. */
-const betaPages = ["/docs/components/beta"];
+/** Перенаправления и блоки на весь экран: собираем, но в sitemap.xml не показываем. */
+const hiddenPages = [
+  "/docs",
+  "/blocks",
+  // Другие варианты блоков: своей страницы у них нет
+  "/view/login-split",
+  "/view/login-code",
+  "/view/login-steps",
+  "/view/login-social",
+  ...localizedPages
+    .filter((path) => path.startsWith("/blocks/"))
+    .map((path) => path.replace("/blocks/", "/view/")),
+];
 
 const localizePath = (path: string, locale: string) =>
   locale === inlang.baseLocale ? path : `/${locale}${path === "/" ? "/" : path}`;
@@ -81,7 +124,7 @@ export default defineConfig(({ mode }) => {
               ],
             },
           })),
-          ...[...redirectPages, ...betaPages].map((path) => ({
+          ...hiddenPages.map((path) => ({
             path: localizePath(path, locale),
             sitemap: { exclude: true },
           })),

@@ -2,31 +2,31 @@
 @import "lenis/dist/lenis.css";
 
 @font-face {
-  font-family: "Onest";
-  src: url("/fonts/onest-latin-wght-normal.woff2") format("woff2");
+  font-family: "Geist";
+  src: url("/fonts/geist-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Onest";
-  src: url("/fonts/onest-cyrillic-wght-normal.woff2") format("woff2");
+  font-family: "Geist";
+  src: url("/fonts/geist-cyrillic-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
-  font-weight: 100 800;
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("/fonts/jetbrains-mono-cyrillic-wght-normal.woff2") format("woff2");
-  font-weight: 100 800;
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
@@ -34,8 +34,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --default-border-width: var(--jasro-line-width);
   --font-sans: var(--jasro-font);
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
   --color-background: var(--jasro-bg);
   --color-foreground: var(--jasro-fg);
   --color-bg: var(--jasro-bg);
@@ -47,14 +48,25 @@
   --color-primary-fg: var(--jasro-primary-fg);
   --color-danger: var(--jasro-danger);
   --color-danger-fg: var(--jasro-danger-fg);
+  --color-faint: color-mix(in oklab, var(--jasro-fg) 3%, transparent);
+  --color-soft: color-mix(in oklab, var(--jasro-fg) 8%, transparent);
+  --color-strong: color-mix(in oklab, var(--jasro-fg) 13%, transparent);
   --color-muted-foreground: var(--jasro-muted);
   --color-primary: var(--jasro-primary);
   --color-primary-foreground: var(--jasro-primary-fg);
   --color-accent: color-mix(in oklab, var(--jasro-primary) 12%, var(--jasro-bg));
   --color-border: var(--jasro-line);
-  --radius-md: calc(var(--jasro-radius) * 0.75);
+  --color-code-comment: var(--code-comment);
+  --color-code-string: var(--code-string);
+  --color-code-keyword: var(--code-keyword);
+  --color-code-number: var(--code-number);
+  --color-code-function: var(--code-function);
+  --color-code-type: var(--code-type);
+  --color-code-tag: var(--code-tag);
+  --color-code-attribute: var(--code-attribute);
+  --radius-md: var(--jasro-radius-sm);
   --radius-lg: var(--jasro-radius);
-  --radius-2xl: calc(var(--jasro-radius) * 1.6);
+  --radius-2xl: var(--jasro-radius-xl);
 }
 
 /* Тема Jasro: те же значения, что в packages/ui/src/theme.ts, другой только шрифт. */
@@ -70,8 +82,16 @@
   --jasro-primary-fg: #ffffff;
   --jasro-danger: #b42323;
   --jasro-danger-fg: #ffffff;
+  --jasro-line-width: 1px;
   --jasro-radius: 10px;
-  --jasro-font: "Onest", system-ui, sans-serif;
+  --jasro-radius-sm: calc(var(--jasro-radius) * 0.75);
+  --jasro-radius-lg: calc(var(--jasro-radius) * 1.25);
+  --jasro-radius-xl: calc(var(--jasro-radius) * 1.6);
+  --jasro-speed-fast: 120ms;
+  --jasro-speed: 200ms;
+  --jasro-speed-slow: 300ms;
+  --jasro-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --jasro-font: "Geist", system-ui, sans-serif;
 }
 
 .dark {
@@ -86,6 +106,29 @@
   --jasro-primary-fg: #111111;
   --jasro-danger: #ff8a8a;
   --jasro-danger-fg: #111111;
+}
+
+/* Цвета подсветки в блоках кода. */
+:root {
+  --code-comment: #59636e;
+  --code-string: #0a3069;
+  --code-keyword: #cf222e;
+  --code-number: #0550ae;
+  --code-function: #8250df;
+  --code-type: #953800;
+  --code-tag: #116329;
+  --code-attribute: #0550ae;
+}
+
+.dark {
+  --code-comment: #9198a1;
+  --code-string: #a5d6ff;
+  --code-keyword: #ff7b72;
+  --code-number: #79c0ff;
+  --code-function: #d2a8ff;
+  --code-type: #ffa657;
+  --code-tag: #7ee787;
+  --code-attribute: #79c0ff;
 }
 
 @layer base {

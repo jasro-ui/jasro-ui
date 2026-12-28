@@ -1,5 +1,7 @@
+"use client";
+
 import { Menu as Base } from "@base-ui/react/menu";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useEffect, useRef } from "react";
 import { twMerge } from "tailwind-merge";
 
 // Base UI adds the arrow keys, search by typing and keeps the menu inside the screen.
@@ -9,31 +11,43 @@ export const DropdownGroup = Base.Group;
 export const DropdownRadioGroup = Base.RadioGroup;
 export const DropdownSubmenu = Base.SubmenuRoot;
 
-const popup = `max-h-(--available-height) min-w-44 origin-(--transform-origin) overflow-y-auto
-  rounded-[calc(var(--jasro-radius)*1.2)] border border-line bg-bg p-1 text-sm text-fg shadow-lg
-  shadow-black/8 transition duration-120 ease-out focus-visible:outline-hidden
+const popup = `relative isolate max-h-(--available-height) min-w-44 overflow-y-auto
+  rounded-(--jasro-radius-lg) border border-line bg-bg p-1 text-sm text-fg shadow-lg
+  shadow-black/8 focus-visible:outline-hidden`;
+
+const popupMotion = `origin-(--transform-origin) transition duration-(--jasro-speed-fast) ease-out
   data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97
   data-starting-style:opacity-0 motion-reduce:transition-none`;
 
-const item = `flex h-8 cursor-pointer items-center gap-2 rounded-[calc(var(--jasro-radius)*0.8)] px-2.5
+const item = `flex h-8 cursor-pointer items-center gap-2 rounded-(--jasro-radius-sm) px-2.5
   outline-hidden select-none data-disabled:cursor-not-allowed data-disabled:opacity-45
-  data-highlighted:bg-fg/8 data-popup-open:bg-fg/8 pointer-coarse:h-10 [:where(&_svg)]:size-4
+  pointer-coarse:h-10 [:where(&_svg)]:size-4
   [:where(&_svg)]:shrink-0`;
 
-const danger = "text-danger data-highlighted:bg-danger/12";
+// One bar for the whole menu: it slides to the item under the pointer or the arrow keys.
+const highlight = `absolute inset-x-1 top-0 -z-1 rounded-(--jasro-radius-sm) bg-soft
+  opacity-0 data-danger:bg-danger/12`;
+
+const highlightMotion = `transition-[translate,height,opacity,background-color] duration-(--jasro-speed-fast) ease-out
+  motion-reduce:transition-none`;
 
 type Props<T> = Omit<T, "className"> & { className?: string };
 
 export interface DropdownContentProps
   extends
     Props<ComponentProps<typeof Base.Popup>>,
-    Pick<ComponentProps<typeof Base.Positioner>, "side" | "align" | "sideOffset"> {}
+    Pick<ComponentProps<typeof Base.Positioner>, "side" | "align" | "sideOffset"> {
+  /** The menu opens softly and the highlight slides between the items. */
+  animated?: boolean;
+}
 
 export function DropdownContent({
   side,
   align = "start",
   sideOffset = 6,
+  animated = true,
   className,
+  children,
   ...props
 }: DropdownContentProps) {
   return (
@@ -44,7 +58,10 @@ export function DropdownContent({
         sideOffset={sideOffset}
         className="z-50 outline-hidden"
       >
-        <Base.Popup className={twMerge(popup, className)} {...props} />
+        <Base.Popup className={twMerge(popup, animated && popupMotion, className)} {...props}>
+          {children}
+          <Highlight animated={animated} />
+        </Base.Popup>
       </Base.Positioner>
     </Base.Portal>
   );
@@ -58,7 +75,8 @@ export interface DropdownItemProps extends Props<ComponentProps<typeof Base.Item
 export function DropdownItem({ variant = "default", className, ...props }: DropdownItemProps) {
   return (
     <Base.Item
-      className={twMerge(item, variant === "danger" && danger, className)}
+      data-danger={variant === "danger" || undefined}
+      className={twMerge(item, variant === "danger" && "text-danger", className)}
       {...props}
     />
   );
@@ -134,6 +152,49 @@ export function DropdownSeparator({
   ...props
 }: Props<ComponentProps<typeof Base.Separator>>) {
   return <Base.Separator className={twMerge("-mx-1 my-1 h-px bg-line", className)} {...props} />;
+}
+
+function Highlight({ animated }: { animated: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!ref.current?.parentElement) return;
+    const bar: HTMLElement = ref.current;
+    const menu: HTMLElement = ref.current.parentElement;
+
+    function move() {
+      // While a submenu is open, the item that opened it stays highlighted.
+      const target =
+        menu.querySelector<HTMLElement>("[data-highlighted]") ??
+        menu.querySelector<HTMLElement>("[data-popup-open]");
+      if (!target) {
+        bar.style.opacity = "0";
+        return;
+      }
+      // A hidden bar appears in place, only a visible one slides.
+      const appears = bar.style.opacity !== "1";
+      if (appears) bar.style.transition = "none";
+      bar.style.translate = `0 ${target.offsetTop}px`;
+      bar.style.height = `${target.offsetHeight}px`;
+      bar.toggleAttribute("data-danger", target.hasAttribute("data-danger"));
+      if (appears) {
+        bar.getBoundingClientRect();
+        bar.style.transition = "";
+      }
+      bar.style.opacity = "1";
+    }
+
+    move();
+    const observer = new MutationObserver(move);
+    observer.observe(menu, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["data-highlighted", "data-popup-open"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  return <div ref={ref} aria-hidden="true" className={twMerge(highlight, animated && highlightMotion)} />;
 }
 
 function CheckIcon() {

@@ -19,8 +19,14 @@ export async function add({ cwd, names, overwrite }: AddOptions): Promise<void> 
   const config = await readConfig(cwd);
 
   if (names.length === 0) {
-    log.info("Components:");
-    for (const item of await listItems(config)) log.info(`  ${item.name.padEnd(12)} ${item.description}`);
+    const items = await listItems(config);
+    const show = (title: string, list: typeof items) => {
+      if (list.length === 0) return;
+      log.info(title);
+      for (const item of list) log.info(`  ${item.name.padEnd(13)} ${item.description}`);
+    };
+    show("Components:", items.filter((item) => item.type !== "block"));
+    show("\nBlocks:", items.filter((item) => item.type === "block"));
     log.info("\nAdd one: npx jasro-ui add button");
     return;
   }

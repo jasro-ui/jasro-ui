@@ -1,23 +1,25 @@
-import { Radio } from "@jasro/radio.tsx";
+import { RadioCard, RadioCards } from "@jasro/radio.tsx";
 
-export default function RadioCards() {
+export default function RadioCardsExample() {
   return (
-    <fieldset className="grid w-full max-w-md gap-3 text-sm sm:grid-cols-2">
-      <legend className="sr-only">Plan</legend>
-      <label className="flex cursor-pointer justify-between gap-3 rounded-(--jasro-radius) border border-line p-4 has-checked:border-primary">
-        <span>
-          <span className="font-medium">Free</span>
-          <span className="mt-1 block text-muted">Up to 3 projects</span>
-        </span>
-        <Radio name="plan" value="free" defaultChecked />
-      </label>
-      <label className="flex cursor-pointer justify-between gap-3 rounded-(--jasro-radius) border border-line p-4 has-checked:border-primary">
-        <span>
-          <span className="font-medium">Team</span>
-          <span className="mt-1 block text-muted">Unlimited projects</span>
-        </span>
-        <Radio name="plan" value="team" />
-      </label>
-    </fieldset>
+    <RadioCards
+      name="plan"
+      animated={false}
+      aria-label="Plan"
+      className="w-full max-w-lg sm:grid-cols-3"
+    >
+      <RadioCard value="free" defaultChecked>
+        <span className="font-medium">Free</span>
+        <span className="mt-1 block text-muted">3 projects</span>
+      </RadioCard>
+      <RadioCard value="pro">
+        <span className="font-medium">Pro</span>
+        <span className="mt-1 block text-muted">20 projects</span>
+      </RadioCard>
+      <RadioCard value="team">
+        <span className="font-medium">Team</span>
+        <span className="mt-1 block text-muted">No limits</span>
+      </RadioCard>
+    </RadioCards>
   );
 }

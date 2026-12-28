@@ -5,7 +5,8 @@ Light, simple UI components that you copy into your project and own.
 ```bash
 npx jasro-ui init         # settings, theme, components folder
 npx jasro-ui add button   # copies the button's code into your project
-npx jasro-ui add          # lists all components
+npx jasro-ui add login    # copies a block: a ready part of a page
+npx jasro-ui add          # lists all components and blocks
 ```
 
 ```tsx
@@ -26,6 +27,7 @@ Components are ordinary files in `components/react`.
 
 - Change one: edit `button.tsx`.
 - Add one: create `tabs.tsx` and add a line to `index.json`: `"tabs": "Several views in one place"`.
+- Add a block: create `blocks/pricing.tsx` and a line in `blocks/index.json`. It imports components as `"../button"` and lands in `components/ui/blocks`.
 
 Then run `pnpm ui:build`. It checks the types and packs every component into `registry/<platform>/<name>.json`, the format the CLI downloads. Never edit `registry` by hand: each build replaces it.
 

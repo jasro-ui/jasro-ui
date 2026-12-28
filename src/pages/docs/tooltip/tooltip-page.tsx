@@ -25,7 +25,8 @@ const sections: ComponentSection[] = [
   {
     id: "group",
     title: m.tooltip_group_title,
-    example: "tooltip-group",
+    example: "tooltip-group-still",
+    animated: "tooltip-group",
     text: m.tooltip_group_text,
   },
   { id: "side", title: m.tooltip_side_title, example: "tooltip-side", text: m.tooltip_side_text },
@@ -40,7 +41,8 @@ const props: ComponentProp[] = [
     value: `"top"`,
     text: m.prop_tooltip_side,
   },
-  { name: "delay", type: `number`, value: `400`, text: m.prop_tooltip_delay },
+  { name: "delay", type: `number`, value: `0`, text: m.prop_tooltip_delay },
+  { name: "animated", type: `boolean`, value: `true`, text: m.prop_animated },
 ];
 
 export function TooltipPage() {
@@ -54,9 +56,10 @@ export function TooltipPage() {
       usage={USAGE}
       example={Example}
       demo="tooltip-demo"
+      demoStill="tooltip-still"
       sections={sections}
       props={props}
-      prev={{ title: "Toast", to: "/docs/components/toast" }}
+      prev={{ title: "Toggle Group", to: "/docs/components/toggle-group" }}
     />
   );
 }

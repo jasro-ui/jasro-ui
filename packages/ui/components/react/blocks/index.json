@@ -1,0 +1,15 @@
+{
+  "login": "Form for signing in",
+  "login-split": "Form for signing in, with a picture",
+  "login-code": "Signing in with a code, without a password",
+  "login-steps": "Signing in step by step: email, then password",
+  "login-social": "Signing in with Google, Apple or GitHub",
+  "signup": "Form for creating an account",
+  "verify-code": "Entering a code from a message",
+  "forgot-password": "Asking for a link for a new password",
+  "reset-password": "Setting a new password",
+  "dashboard": "Menu, numbers and a table",
+  "settings": "Profile, notifications and deleting the account",
+  "hero": "First screen of a landing page",
+  "pricing": "Plans and prices"
+}

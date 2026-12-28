@@ -1,21 +1,52 @@
-import { type ComponentType, useState } from "react";
+import { Switch } from "@jasro/switch.tsx";
+import { type ComponentType, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
-import { CodeBlock } from "@/pages/docs/components/docs-content.tsx";
+import { FrameworkCode, FrameworkSelect } from "@/pages/docs/platform/framework-code.tsx";
+import type { Samples } from "@/pages/docs/platform/samples.ts";
+import { toHtml } from "@/pages/docs/platform/to-html.ts";
 import { m } from "@/paraglide/messages.js";
+
+interface Example {
+  component: ComponentType;
+  code: string;
+}
 
 /** Карточка с живым примером и его кодом: вкладки стоят в её шапке, активная выделена цветом текста. */
 export function ComponentPreview({
-  component: Component,
-  code,
-}: {
-  component: ComponentType;
-  code: string;
+  animated,
+  onAnimationChange,
+  samples,
+  hasHtml = true,
+  previewClassName = "p-8",
+  action,
+  ...plain
+}: Example & {
+  /** Тот же пример с анимацией. Если он есть, в шапке появляется переключатель, сразу включённый. */
+  animated?: Example;
+  onAnimationChange?: (animated: boolean) => void;
+  /** Образцы кода для других фреймворков. */
+  samples?: Partial<Samples>;
+  /** Работает ли пример как обычный HTML, без скриптов. */
+  hasHtml?: boolean;
+  /** Отступы вокруг примера. */
+  previewClassName?: string;
+  /** Кнопка справа в шапке карточки. */
+  action?: ReactNode;
 }) {
+  const [animation, setAnimation] = useState(true);
   const [showCode, setShowCode] = useState(false);
+  const [html, setHtml] = useState("");
+  const previewRef = useRef<HTMLDivElement>(null);
+  const { component: Component, code } = (animation && animated) || plain;
   const views = [
     { title: m.preview_tab(), code: false },
     { title: m.code_tab(), code: true },
   ];
+
+  useLayoutEffect(() => {
+    const example = previewRef.current?.firstElementChild;
+    if (showCode && example) setHtml(toHtml(example));
+  }, [showCode, animation]);
 
   return (
     <div className="w-full overflow-hidden rounded-2xl border">
@@ -31,14 +62,39 @@ export function ComponentPreview({
             {view.title}
           </button>
         ))}
-      </div>
-      {showCode ? (
-        <CodeBlock className="min-h-44 rounded-none! border-0!">{code.trim()}</CodeBlock>
-      ) : (
-        <div className="flex min-h-44 w-full items-center justify-center p-8">
-          <Component />
+        <div className="ml-auto flex gap-4">
+          {animated && (
+            <label className="flex cursor-pointer items-center gap-2 text-muted-foreground transition-colors hover:text-foreground has-checked:text-foreground">
+              {m.preview_animation()}
+              <Switch
+                checked={animation}
+                onChange={(event) => {
+                  setAnimation(event.currentTarget.checked);
+                  onAnimationChange?.(event.currentTarget.checked);
+                }}
+              />
+            </label>
+          )}
+          {showCode && <FrameworkSelect />}
+          {action}
         </div>
+      </div>
+      {showCode && (
+        <FrameworkCode
+          code={{ ...samples, React: code.trim(), HTML: hasHtml ? html : undefined }}
+        />
       )}
+      {/* Превью остаётся на странице: из него берётся HTML */}
+      <div
+        ref={previewRef}
+        className={
+          showCode
+            ? "hidden"
+            : `flex min-h-44 w-full items-center justify-center ${previewClassName}`
+        }
+      >
+        <Component />
+      </div>
     </div>
   );
 }

@@ -1,10 +1,10 @@
 import { Button } from "@jasro/button.tsx";
-import { Tooltip, TooltipProvider } from "@jasro/tooltip.tsx";
-import { BoldIcon, ItalicIcon, UnderlineIcon } from "lucide-react";
+import { Tooltip, TooltipGroup } from "@jasro/tooltip.tsx";
+import { BoldIcon, ItalicIcon, LinkIcon, UnderlineIcon } from "lucide-react";
 
-export default function TooltipGroup() {
+export default function TooltipToolbar() {
   return (
-    <TooltipProvider>
+    <TooltipGroup>
       <div className="flex gap-1">
         <Tooltip content="Bold">
           <Button variant="ghost" iconOnly aria-label="Bold">
@@ -21,7 +21,12 @@ export default function TooltipGroup() {
             <UnderlineIcon />
           </Button>
         </Tooltip>
+        <Tooltip content="Insert a link">
+          <Button variant="ghost" iconOnly aria-label="Insert a link">
+            <LinkIcon />
+          </Button>
+        </Tooltip>
       </div>
-    </TooltipProvider>
+    </TooltipGroup>
   );
 }

@@ -83,6 +83,12 @@ const props: ComponentProp[] = [
     text: m.prop_dropdown_align,
   },
   { name: "disabled", type: `boolean`, value: `false`, text: m.prop_disabled },
+  {
+    name: "animated",
+    type: `boolean`,
+    value: `true`,
+    text: () => m.prop_animated_part({ part: "DropdownContent" }),
+  },
 ];
 
 export function DropdownPage() {
@@ -96,10 +102,11 @@ export function DropdownPage() {
       usage={USAGE}
       example={Example}
       demo="dropdown-demo"
+      demoStill="dropdown-still"
       sections={sections}
       props={props}
       prev={{ title: "Dialog", to: "/docs/components/dialog" }}
-      next={{ title: "Input", to: "/docs/components/input" }}
+      next={{ title: "File Upload", to: "/docs/components/file-upload" }}
     />
   );
 }

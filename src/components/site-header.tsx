@@ -2,20 +2,30 @@ import { Link, useLocation } from "@tanstack/react-router";
 
 import { LanguageSwitcher } from "@/components/language-switcher.tsx";
 import { Logo } from "@/components/logo.tsx";
+import { Search } from "@/components/search.tsx";
 import { ThemeToggle } from "@/components/theme-toggle.tsx";
-import { PlatformSwitch } from "@/pages/docs/beta/platform-switch.tsx";
+import { PlatformSwitch } from "@/pages/docs/platform/platform-switch.tsx";
 import { m } from "@/paraglide/messages.js";
 
 const navItems = [
   {
     title: m.nav_docs,
+    /** На телефоне три раздела помещаются только с коротким названием. */
+    shortTitle: m.nav_docs_short,
     to: "/docs/installation",
-    section: "/docs/installation",
+    sections: ["/docs/installation", "/docs/colors", "/docs/components/typography"],
   },
   {
     title: m.nav_components,
+    shortTitle: m.nav_components,
     to: "/docs/components/button",
-    section: "/docs/components/",
+    sections: ["/docs/components/"],
+  },
+  {
+    title: m.nav_blocks,
+    shortTitle: m.nav_blocks,
+    to: "/blocks",
+    sections: ["/blocks"],
   },
 ] as const;
 
@@ -30,9 +40,14 @@ function GithubIcon() {
 export function SiteHeader() {
   const pathname = useLocation({ select: (location) => location.pathname });
 
+  // Typography лежит среди компонентов, но относится к основам, поэтому берём первое совпадение
+  const current = navItems.find(({ sections }) =>
+    sections.some((section) => pathname.startsWith(section)),
+  );
+
   return (
     <header className="sticky top-0 z-50 bg-background">
-      <div className="flex h-16 items-stretch gap-4 px-4 sm:gap-8 sm:px-6">
+      <div className="flex flex-wrap items-center gap-x-3 px-4 sm:gap-x-8 sm:px-6">
         <Link
           to="/"
           className="flex shrink-0 items-center gap-2 rounded-md text-xl font-bold tracking-tight focus-visible:outline-2"
@@ -41,24 +56,27 @@ export function SiteHeader() {
           <span className="max-sm:sr-only">Jasro</span>
         </Link>
 
-        <nav className="flex items-stretch gap-4 text-sm font-medium sm:gap-6">
-          {navItems.map(({ title, to, section }) => (
+        <nav className="mr-auto flex h-16 items-center gap-3 text-xs font-medium sm:gap-1 sm:text-sm">
+          {navItems.map(({ title, shortTitle, to }) => (
             <Link
               key={to}
               to={to}
-              data-current={pathname.startsWith(section)}
-              className="flex items-center border-y-2 border-transparent text-muted-foreground outline-none hover:text-foreground focus-visible:text-primary data-[current=true]:border-b-primary data-[current=true]:text-foreground"
+              data-current={to === current?.to}
+              className="flex h-8 items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 data-[current=true]:text-foreground sm:px-3 sm:data-[current=true]:bg-accent"
             >
-              {title()}
+              <span className="sm:hidden">{shortTitle()}</span>
+              <span className="max-sm:hidden">{title()}</span>
             </Link>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1">
-          {/* Пока выбор платформы работает только на пробной странице */}
-          {pathname.startsWith("/docs/components/beta") && (
-            <PlatformSwitch className="mr-3 hidden lg:grid" />
-          )}
+        {/* На узком экране занимает вторую строку шапки */}
+        {/^\/(docs\/|blocks)/.test(pathname) && (
+          <PlatformSwitch className="max-lg:order-last max-lg:w-full max-lg:pb-2.5" />
+        )}
+
+        <div className="flex items-center max-sm:-mr-2 sm:gap-1">
+          <Search />
           <LanguageSwitcher />
           <ThemeToggle />
           <a

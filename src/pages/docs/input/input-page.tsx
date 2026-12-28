@@ -6,12 +6,14 @@ import {
   type ComponentProp,
   type ComponentSection,
 } from "@/pages/docs/components/component-page.tsx";
+import { inputSamples } from "@/pages/docs/platform/samples.ts";
 import { m } from "@/paraglide/messages.js";
 
 // Исходник каждого примера показывается на вкладке «Код»
 const Example = createExamples(
   import.meta.glob<ComponentType>("./examples/*.tsx", { eager: true, import: "default" }),
   import.meta.glob<string>("./examples/*.tsx", { eager: true, query: "?raw", import: "default" }),
+  { "input-label": inputSamples },
 );
 
 const USAGE = `import { Input } from "@/components/ui/input";
@@ -19,6 +21,12 @@ const USAGE = `import { Input } from "@/components/ui/input";
 <Input type="email" placeholder="you@example.com" />`;
 
 const sections: ComponentSection[] = [
+  {
+    id: "password",
+    title: m.input_password_title,
+    example: "input-password",
+    text: m.input_password_text,
+  },
   { id: "label", title: m.input_label_title, example: "input-label", text: m.input_label_text },
   { id: "type", title: () => "Type", example: "input-type", text: m.input_type_text },
   {
@@ -58,8 +66,8 @@ export function InputPage() {
       demo="input-demo"
       sections={sections}
       props={props}
-      prev={{ title: "Dropdown", to: "/docs/components/dropdown" }}
-      next={{ title: "Label", to: "/docs/components/label" }}
+      prev={{ title: "Hover Card", to: "/docs/components/hover-card" }}
+      next={{ title: "Input OTP", to: "/docs/components/input-otp" }}
     />
   );
 }

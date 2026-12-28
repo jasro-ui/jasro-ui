@@ -68,7 +68,14 @@ export async function getItem(config: Config, name: string): Promise<RegistryIte
   return item;
 }
 
-export async function listItems(config: Config): Promise<{ name: string; description: string }[]> {
+export interface RegistryEntry {
+  name: string;
+  description: string;
+  /** A block is a ready part of a page. Without a type it is a component. */
+  type?: "block";
+}
+
+export async function listItems(config: Config): Promise<RegistryEntry[]> {
   const index = await load(config, "index.json");
   if (!Array.isArray(index)) throw new CliError("The registry has no component list");
   return index;

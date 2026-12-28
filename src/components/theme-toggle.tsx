@@ -1,5 +1,4 @@
-import { ContrastIcon } from "lucide-react";
-
+import { ThemeIcon } from "@/components/theme-icon.tsx";
 import { m } from "@/paraglide/messages.js";
 
 export function ThemeToggle() {
@@ -15,7 +14,7 @@ export function ThemeToggle() {
       aria-label={m.toggle_theme()}
       className="icon-button"
     >
-      <ContrastIcon />
+      <ThemeIcon />
     </button>
   );
 }
