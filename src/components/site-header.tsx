@@ -89,7 +89,7 @@ export function SiteHeader() {
           <LanguageSwitcher />
           <ThemeToggle />
           <a
-            href="https://github.com"
+            href="https://github.com/jasro-ui/jasro-ui"
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub"

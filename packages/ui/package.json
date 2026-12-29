@@ -2,6 +2,13 @@
   "name": "jasro-ui",
   "version": "0.2.0",
   "description": "Light, simple UI components that you copy into your project and own.",
+  "homepage": "https://jasro.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jasro-ui/jasro-ui.git",
+    "directory": "packages/ui"
+  },
+  "bugs": "https://github.com/jasro-ui/jasro-ui/issues",
   "type": "module",
   "bin": {
     "jasro": "dist/index.js",
