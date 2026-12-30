@@ -70,7 +70,7 @@ export function SheetPage() {
       sections={sections}
       props={props}
       prev={{ title: "Separator", to: "/docs/components/separator" }}
-      next={{ title: "Skeleton", to: "/docs/components/skeleton" }}
+      next={{ title: "Sidebar", to: "/docs/components/sidebar" }}
     />
   );
 }

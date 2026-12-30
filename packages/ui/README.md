@@ -5,7 +5,7 @@ Light, simple UI components that you copy into your project and own.
 ```bash
 npx jasro-ui init         # settings, theme, components folder
 npx jasro-ui add button   # copies the button's code into your project
-npx jasro-ui add login    # copies a block: a ready part of a page
+npx jasro-ui add login-01 # copies a block: a ready part of a page
 npx jasro-ui add          # lists all components and blocks
 ```
 

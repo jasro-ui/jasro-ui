@@ -1,7 +1,7 @@
 import { buttonClass } from "@jasro/button.tsx";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { XIcon } from "lucide-react";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
 import { findPageOf } from "@/pages/blocks/blocks-list.ts";
 import { blockPreviews, isFooter, wideBlocks } from "@/pages/blocks/blocks-preview.tsx";
@@ -33,8 +33,14 @@ export function BlockView({ id }: { id: string }) {
     if (window.self !== window.top) return;
 
     function onKeyDown(event: KeyboardEvent) {
-      // Открытое окно или меню внутри блока Escape закрывает само
-      if (event.key !== "Escape" || document.querySelector("[role=dialog], [role=menu]")) return;
+      // Открытое окно или меню внутри блока Escape закрывает само, а перетаскивание отменяет.
+      // В поле ввода Escape тоже нужен самому блоку
+      if (
+        event.key !== "Escape" ||
+        (event.target as Element).closest("input, textarea") ||
+        document.querySelector("[role=dialog], [role=menu], [data-dragging]")
+      )
+        return;
       void navigate(back);
     }
 
@@ -44,14 +50,16 @@ export function BlockView({ id }: { id: string }) {
 
   return (
     <main className={mainClassName(id)}>
-      <Preview full />
+      <Suspense>
+        <Preview full />
+      </Suspense>
       <Link
         {...back}
         className={buttonClass({
           variant: "outline",
           size: "sm",
-          className:
-            "in-[.framed]:hidden fixed right-4 bottom-4 z-40 bg-background shadow-lg shadow-black/10 hover:bg-accent",
+          // У sidebar-05 внизу справа поле для комментария: кнопка стоит рядом с сайдбаром
+          className: `in-[.framed]:hidden fixed right-4 bottom-4 z-40 bg-background shadow-lg shadow-black/10 hover:bg-accent ${id === "sidebar-05" ? "sm:right-76" : ""}`,
         })}
       >
         <XIcon />

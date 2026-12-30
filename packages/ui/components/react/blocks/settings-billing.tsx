@@ -5,7 +5,7 @@ import { buttonClass } from "../button";
 import { Card } from "../card";
 import { Progress } from "../progress";
 import { Table } from "../table";
-import { Heading, Text } from "../typography";
+import { Heading, Text, TextLink } from "../typography";
 
 export interface Invoice {
   id: string;
@@ -100,13 +100,13 @@ export function SettingsBilling({
                 </td>
                 <td className="text-right tabular-nums">{total}</td>
                 <td className="text-right">
-                  <a
+                  <TextLink
                     href={href}
                     aria-label={`Download the invoice, ${date}`}
-                    className="rounded-(--jasro-radius-sm) font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    
                   >
                     PDF
-                  </a>
+                  </TextLink>
                 </td>
               </tr>
             ))}

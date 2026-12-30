@@ -56,7 +56,7 @@ export function CarouselPage() {
       sections={sections}
       props={props}
       prev={{ title: "Card", to: "/docs/components/card" }}
-      next={{ title: "Checkbox", to: "/docs/components/checkbox" }}
+      next={{ title: "Chart", to: "/docs/components/chart" }}
     />
   );
 }

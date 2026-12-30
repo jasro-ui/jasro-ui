@@ -61,7 +61,7 @@ export function SliderPage() {
       sections={sections}
       props={props}
       prev={{ title: "Skeleton", to: "/docs/components/skeleton" }}
-      next={{ title: "Switch", to: "/docs/components/switch" }}
+      next={{ title: "Stepper", to: "/docs/components/stepper" }}
     />
   );
 }

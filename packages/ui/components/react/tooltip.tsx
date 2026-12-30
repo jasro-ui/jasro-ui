@@ -49,6 +49,8 @@ export interface TooltipProps extends Pick<ComponentProps<typeof Base.Positioner
   children: ReactElement;
   /** How long to wait before showing, in milliseconds. */
   delay?: number;
+  /** The hint does not appear. Not for a group. */
+  disabled?: boolean;
   /** The hint appears softly. In a group this is set on TooltipGroup. */
   animated?: boolean;
   className?: string;
@@ -58,6 +60,7 @@ export function Tooltip({
   content,
   children,
   delay = 0,
+  disabled = false,
   animated = true,
   side = "top",
   align,
@@ -78,7 +81,7 @@ export function Tooltip({
   }
 
   return (
-    <Base.Root>
+    <Base.Root disabled={disabled}>
       <Base.Trigger delay={delay} render={children} />
       <Base.Portal>
         <Base.Positioner side={side} align={align} sideOffset={6} className="z-50">

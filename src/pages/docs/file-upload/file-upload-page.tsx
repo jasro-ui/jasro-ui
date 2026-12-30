@@ -68,7 +68,7 @@ export function FileUploadPage() {
 
       sections={sections}
       props={props}
-      prev={{ title: "Dropdown", to: "/docs/components/dropdown" }}
+      prev={{ title: "Empty", to: "/docs/components/empty" }}
       next={{ title: "Hover Card", to: "/docs/components/hover-card" }}
     />
   );

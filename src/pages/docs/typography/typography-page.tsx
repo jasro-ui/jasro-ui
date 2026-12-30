@@ -40,6 +40,12 @@ const sections: ComponentSection[] = [
     text: m.typography_muted_text,
   },
   {
+    id: "link",
+    title: m.typography_link_title,
+    example: "typography-link",
+    text: m.typography_link_text,
+  },
+  {
     id: "code",
     title: m.typography_code_title,
     example: "typography-code",
@@ -50,6 +56,7 @@ const sections: ComponentSection[] = [
 const parts: ComponentPart[] = [
   { name: "Heading", text: m.part_heading },
   { name: "Text", text: m.part_text },
+  { name: "TextLink", text: m.part_text_link },
   { name: "Code", text: m.part_code },
 ];
 
@@ -59,6 +66,12 @@ const props: ComponentProp[] = [
   { name: "size", type: `"xs" | "sm" | "md" | "lg"`, value: `"md"`, text: m.prop_text_size },
   { name: "muted", type: `boolean`, value: `false`, text: m.prop_text_muted },
   { name: "as", type: `"p" | "span" | "div"`, value: `"p"`, text: m.prop_text_as },
+  {
+    name: "variant",
+    type: `"underline" | "hover" | "muted"`,
+    value: `"underline"`,
+    text: m.prop_text_link_variant,
+  },
 ];
 
 export function TypographyPage() {

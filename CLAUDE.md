@@ -48,9 +48,9 @@
 - Texts inside a block are English and written in place: users change them in their own copy. What a
   user connects (sending data, addresses of links) goes in props.
 - On the website every block has its own page, `/blocks/name`. A new block needs: an item in its
-  section of `src/pages/blocks/blocks-list.ts` (the sidebar, the page and the search read it), its code
-  in `blocks-code.ts`, a preview in `blocks-preview.tsx`, texts in both locales and a line in
-  `localizedPages` in `vite.config.ts`. The route is one for all blocks.
+  section of `src/pages/blocks/blocks-list.ts` (the sidebar, the page and the search read it), a line
+  in `lazy-blocks.ts` (so that a page loads only its own blocks), a preview in `blocks-preview.tsx`,
+  texts in both locales and a line in `localizedPages` in `vite.config.ts`. The route is one for all blocks.
 - Another look of the same block is a variant, not a new page: add it to `variants` of the block in
   `blocks-list.ts`, and `/view/name` to `hiddenPages` in `vite.config.ts`.
 

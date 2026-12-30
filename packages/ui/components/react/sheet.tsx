@@ -49,18 +49,21 @@ export interface SheetContentProps extends Omit<ComponentProps<typeof Base.Popup
   side?: keyof typeof sides;
   /** The panel slides in from its edge. */
   animated?: boolean;
+  /** The panel stays inside this element, not at the edge of the screen. It needs contain-layout. */
+  container?: ComponentProps<typeof Base.Portal>["container"];
   className?: string;
 }
 
 export function SheetContent({
   side = "right",
   animated = true,
+  container,
   className,
   children,
   ...props
 }: SheetContentProps) {
   return (
-    <Base.Portal>
+    <Base.Portal container={container}>
       <Base.Backdrop className={twMerge(backdrop, animated && backdropMotion)} />
       <Base.Viewport className="fixed inset-0 z-50 overflow-hidden">
         <Base.Popup
@@ -68,7 +71,7 @@ export function SheetContent({
           {...props}
         >
           {children}
-          <PageLock />
+          {!container && <PageLock />}
         </Base.Popup>
       </Base.Viewport>
     </Base.Portal>

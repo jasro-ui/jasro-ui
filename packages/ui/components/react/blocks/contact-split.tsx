@@ -1,5 +1,5 @@
 import { twMerge } from "tailwind-merge";
-import { Heading, Text } from "../typography";
+import { Heading, Text, TextLink } from "../typography";
 import { Contact, type ContactProps } from "./contact";
 
 // An example: put your own contacts here.
@@ -25,12 +25,12 @@ export function ContactSplit({ className, ...props }: ContactProps) {
                 <dt className="text-muted">{title}</dt>
                 <dd className="font-medium">
                   {href ? (
-                    <a
+                    <TextLink
                       href={href}
-                      className="rounded-(--jasro-radius-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary underline-offset-4 hover:underline"
+                      variant="hover" 
                     >
                       {text}
-                    </a>
+                    </TextLink>
                   ) : (
                     text
                   )}

@@ -73,7 +73,7 @@ export function TabsPage() {
       sections={sections}
       props={props}
       prev={{ title: "Table", to: "/docs/components/table" }}
-      next={{ title: "Textarea", to: "/docs/components/textarea" }}
+      next={{ title: "Tags Input", to: "/docs/components/tags-input" }}
     />
   );
 }

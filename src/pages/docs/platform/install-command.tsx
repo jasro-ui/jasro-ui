@@ -1,7 +1,7 @@
 import { Text } from "@jasro/typography.tsx";
 
-import { CodeBlock } from "@/pages/docs/components/docs-content.tsx";
 import { platformOf } from "@/pages/docs/platform/frameworks.ts";
+import { PackageCommand } from "@/pages/docs/platform/package-command.tsx";
 import { useFramework } from "@/pages/docs/platform/use-framework.ts";
 import { m } from "@/paraglide/messages.js";
 
@@ -13,7 +13,7 @@ export function InstallCommand({ name }: { name: string }) {
     return <Text>{m.install_missing({ name: framework })}</Text>;
   return (
     <>
-      <CodeBlock>{`npx jasro-ui add ${name}`}</CodeBlock>
+      <PackageCommand>{`add ${name}`}</PackageCommand>
       {framework !== "React" && <Text>{m.install_react_only()}</Text>}
     </>
   );

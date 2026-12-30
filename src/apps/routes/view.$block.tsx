@@ -2,11 +2,14 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { BlockView } from "@/pages/blocks/block-view.tsx";
 import { findPageOf } from "@/pages/blocks/blocks-list.ts";
+import { preloadBlocks } from "@/pages/blocks/load-blocks.ts";
 
 export const Route = createFileRoute("/view/$block")({
   beforeLoad: ({ params }) => {
     if (!findPageOf(params.block)) throw notFound();
   },
+  loader: ({ params }) => preloadBlocks([params.block]),
+  staleTime: Infinity,
   head: ({ params }) => ({
     meta: [
       { title: `${findPageOf(params.block)?.title} — Jasro` },

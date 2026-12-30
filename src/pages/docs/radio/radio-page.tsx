@@ -65,7 +65,7 @@ export function RadioPage() {
       sections={sections}
       props={props}
       prev={{ title: "Progress", to: "/docs/components/progress" }}
-      next={{ title: "Scroll Area", to: "/docs/components/scroll-area" }}
+      next={{ title: "Rating", to: "/docs/components/rating" }}
     />
   );
 }

@@ -1,5 +1,12 @@
 import { Switch } from "@jasro/switch.tsx";
-import { type ComponentType, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ComponentType,
+  type ReactNode,
+  Suspense,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { FrameworkCode, FrameworkSelect } from "@/pages/docs/platform/framework-code.tsx";
 import type { Samples } from "@/pages/docs/platform/samples.ts";
@@ -102,7 +109,10 @@ export function ComponentPreview({
             : `relative flex min-h-44 w-full items-center justify-center ${overlay ? "invisible" : ""} ${previewClassName}`
         }
       >
-        <Component />
+        {/* Блоки загружаются отдельно от страницы */}
+        <Suspense>
+          <Component />
+        </Suspense>
         {overlay}
       </div>
     </div>

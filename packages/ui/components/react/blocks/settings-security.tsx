@@ -8,7 +8,7 @@ import { Card } from "../card";
 import { Label } from "../label";
 import { Switch } from "../switch";
 import { Heading, Text } from "../typography";
-import { ResetPasswordCurrent, type ResetPasswordCurrentProps } from "./reset-password-current";
+import { ResetPassword04, type ResetPassword04Props } from "./reset-password-04";
 
 export interface Session {
   id: string;
@@ -27,7 +27,7 @@ export interface SettingsSecurityProps extends Omit<ComponentProps<"div">, "chil
   twoStep: boolean;
   onTwoStepChange?: (on: boolean) => void;
   /** Check the old password and save the new one here. */
-  onPassword?: ResetPasswordCurrentProps["onSave"];
+  onPassword?: ResetPassword04Props["onSave"];
   forgotHref?: string;
 }
 
@@ -46,7 +46,7 @@ export function SettingsSecurity({
 
   return (
     <div className={twMerge("grid w-full max-w-2xl gap-6", className)} {...props}>
-      <ResetPasswordCurrent onSave={onPassword} forgotHref={forgotHref} className="max-w-none" />
+      <ResetPassword04 onSave={onPassword} forgotHref={forgotHref} className="max-w-none *:first:text-left" />
 
       <Card className="flex items-center justify-between gap-6 p-6">
         <div className="grid gap-1">

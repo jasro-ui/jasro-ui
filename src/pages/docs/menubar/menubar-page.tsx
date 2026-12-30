@@ -83,7 +83,7 @@ export function MenubarPage() {
       sections={sections}
       props={props}
       prev={{ title: "Label", to: "/docs/components/label" }}
-      next={{ title: "Pagination", to: "/docs/components/pagination" }}
+      next={{ title: "Number Input", to: "/docs/components/number-input" }}
     />
   );
 }

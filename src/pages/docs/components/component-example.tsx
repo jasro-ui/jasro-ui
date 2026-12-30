@@ -28,11 +28,13 @@ export function createExamples(
     animated,
     onAnimationChange,
     hasHtml,
+    previewClassName,
   }: {
     name: string;
     animated?: string;
     onAnimationChange?: (animated: boolean) => void;
     hasHtml?: boolean;
+    previewClassName?: string;
   }) {
     return (
       <ComponentPreview
@@ -41,6 +43,7 @@ export function createExamples(
         onAnimationChange={onAnimationChange}
         samples={samples[name]}
         hasHtml={hasHtml}
+        previewClassName={previewClassName}
       />
     );
   };

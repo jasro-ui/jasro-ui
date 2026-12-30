@@ -1,10 +1,10 @@
 import { Alert } from "@jasro/alert.tsx";
 import { Avatar, AvatarGroup } from "@jasro/avatar.tsx";
 import { Badge } from "@jasro/badge.tsx";
+import { Chart02 } from "@jasro/blocks/chart-02.tsx";
 import { ContactCall } from "@jasro/blocks/contact-call.tsx";
-import { DashboardAnalytics } from "@jasro/blocks/dashboard-analytics.tsx";
 import { Faq } from "@jasro/blocks/faq.tsx";
-import { Login } from "@jasro/blocks/login.tsx";
+import { Login01 } from "@jasro/blocks/login-01.tsx";
 import { PricingSlider } from "@jasro/blocks/pricing-slider.tsx";
 import { Button } from "@jasro/button.tsx";
 import { Card } from "@jasro/card.tsx";
@@ -29,7 +29,7 @@ export function ThemeExamples() {
     <div className="@container">
       <div className="gap-4 @2xl:columns-2 @5xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid">
         <Buttons />
-        <Login
+        <Login01
           onLogin={wait}
           forgotHref={localizeHref("/blocks/forgot-password")}
           signupHref={localizeHref("/blocks/signup")}
@@ -44,7 +44,7 @@ export function ThemeExamples() {
         </Card>
       </div>
       <div className="overflow-hidden rounded-(--jasro-radius-xl) border">
-        <DashboardAnalytics />
+        <Chart02 />
       </div>
     </div>
   );

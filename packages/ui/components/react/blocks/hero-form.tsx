@@ -68,9 +68,9 @@ export function HeroForm({ onJoin, className, ...props }: HeroFormProps) {
                 Tell me
               </Button>
             </div>
-            <p id={`${id}-error`} role="alert" className="text-sm text-danger empty:hidden">
+            <Text id={`${id}-error`} role="alert" size="sm" className="text-danger empty:hidden">
               {error}
-            </p>
+            </Text>
           </form>
         )}
       </div>

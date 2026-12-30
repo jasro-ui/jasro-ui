@@ -81,12 +81,17 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         description: m.card_description(),
         words: m.card_words(),
       },
-      // { title: "Chart" },
       {
         title: "Carousel",
         to: "/docs/components/carousel",
         description: m.carousel_description(),
         words: m.carousel_words(),
+      },
+      {
+        title: "Chart",
+        to: "/docs/components/chart",
+        description: m.chart_description(),
+        words: m.chart_words(),
         isNew: true,
       },
       {
@@ -133,6 +138,13 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
       },
       // { title: "Field" },
       {
+        title: "Empty",
+        to: "/docs/components/empty",
+        description: m.empty_description(),
+        words: m.empty_words(),
+        isNew: true,
+      },
+      {
         title: "File Upload",
         to: "/docs/components/file-upload",
         description: m.file_upload_description(),
@@ -143,7 +155,6 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/hover-card",
         description: m.hover_card_description(),
         words: m.hover_card_words(),
-        isNew: true,
       },
       {
         title: "Input",
@@ -157,7 +168,6 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/input-otp",
         description: m.input_otp_description(),
         words: m.input_otp_words(),
-        isNew: true,
       },
       {
         title: "Kbd",
@@ -176,6 +186,12 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/menubar",
         description: m.menubar_description(),
         words: m.menubar_words(),
+      },
+      {
+        title: "Number Input",
+        to: "/docs/components/number-input",
+        description: m.number_input_description(),
+        words: m.number_input_words(),
         isNew: true,
       },
       {
@@ -203,11 +219,17 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         words: m.radio_words(),
       },
       {
+        title: "Rating",
+        to: "/docs/components/rating",
+        description: m.rating_description(),
+        words: m.rating_words(),
+        isNew: true,
+      },
+      {
         title: "Scroll Area",
         to: "/docs/components/scroll-area",
         description: m.scroll_area_description(),
         words: m.scroll_area_words(),
-        isNew: true,
       },
       {
         title: "Select",
@@ -221,12 +243,18 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         description: m.separator_description(),
         words: m.separator_words(),
       },
-      // { title: "Sidebar" },
       {
         title: "Sheet",
         to: "/docs/components/sheet",
         description: m.sheet_description(),
         words: m.sheet_words(),
+      },
+      {
+        title: "Sidebar",
+        to: "/docs/components/sidebar",
+        description: m.sidebar_description(),
+        words: m.sidebar_words(),
+        isNew: true,
       },
       {
         title: "Skeleton",
@@ -239,6 +267,13 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/slider",
         description: m.slider_description(),
         words: m.slider_words(),
+      },
+      {
+        title: "Stepper",
+        to: "/docs/components/stepper",
+        description: m.stepper_description(),
+        words: m.stepper_words(),
+        isNew: true,
       },
       {
         title: "Switch",
@@ -257,6 +292,13 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/tabs",
         description: m.tabs_description(),
         words: m.tabs_words(),
+      },
+      {
+        title: "Tags Input",
+        to: "/docs/components/tags-input",
+        description: m.tags_input_description(),
+        words: m.tags_input_words(),
+        isNew: true,
       },
       {
         title: "Textarea",

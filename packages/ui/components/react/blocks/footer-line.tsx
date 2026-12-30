@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { twMerge } from "tailwind-merge";
+import { TextLink } from "../typography";
 
 // An example: put your own pages here.
 const links = [
@@ -21,12 +22,12 @@ export function FooterLine({ className, ...props }: Omit<ComponentProps<"footer"
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {links.map(({ title, href }) => (
               <li key={title}>
-                <a
+                <TextLink
                   href={href}
-                  className="rounded-(--jasro-radius-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary text-muted transition-colors duration-(--jasro-speed-fast) hover:text-fg"
+                  variant="muted" 
                 >
                   {title}
-                </a>
+                </TextLink>
               </li>
             ))}
           </ul>

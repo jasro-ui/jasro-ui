@@ -4,7 +4,7 @@ import { type ComponentProps, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Accordion, AccordionItem } from "../accordion";
 import { Input } from "../input";
-import { Heading, Text } from "../typography";
+import { Heading, Text, TextLink } from "../typography";
 
 // An example: put your own questions here.
 const questions = [
@@ -68,12 +68,12 @@ export function FaqSearch({ contactHref = "/contact", className, ...props }: Faq
         {found.length === 0 && (
           <Text size="sm" muted className="text-center">
             Nothing found.{" "}
-            <a
+            <TextLink
               href={contactHref}
-              className="rounded-(--jasro-radius-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary font-medium text-fg underline underline-offset-4"
+              
             >
               Ask us
-            </a>
+            </TextLink>
           </Text>
         )}
       </div>

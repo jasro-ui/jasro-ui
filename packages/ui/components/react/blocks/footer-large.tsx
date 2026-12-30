@@ -3,6 +3,8 @@ import SiTelegram from "@icons-pack/react-simple-icons/icons/SiTelegram";
 import SiYoutube from "@icons-pack/react-simple-icons/icons/SiYoutube";
 import type { ComponentProps } from "react";
 import { twMerge } from "tailwind-merge";
+import { TextLink } from "../typography";
+import { buttonClass } from "../button";
 
 // Put the addresses of your own pages here.
 const social = [
@@ -41,12 +43,12 @@ export function FooterLarge({ name = "Acme", className, ...props }: FooterLargeP
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {links.map(({ title, href }) => (
                 <li key={title}>
-                  <a
+                  <TextLink
                     href={href}
-                    className="rounded-(--jasro-radius-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary text-muted transition-colors duration-(--jasro-speed-fast) hover:text-fg"
+                    variant="muted" 
                   >
                     {title}
-                  </a>
+                  </TextLink>
                 </li>
               ))}
             </ul>
@@ -57,7 +59,7 @@ export function FooterLarge({ name = "Acme", className, ...props }: FooterLargeP
                 <a
                   href={href}
                   aria-label={title}
-                  className="grid size-9 place-items-center rounded-(--jasro-radius) text-muted transition-colors duration-(--jasro-speed-fast) hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                  className={buttonClass({ variant: "ghost", size: "lg", iconOnly: true, className: "text-muted" })}
                 >
                   <Icon aria-hidden="true" className="size-4" />
                 </a>

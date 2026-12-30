@@ -60,6 +60,33 @@ export function Text({
   );
 }
 
+const linkBase = `rounded-(--jasro-radius-sm) underline-offset-4 focus-visible:outline-2
+  focus-visible:outline-offset-2 focus-visible:outline-primary`;
+
+const links = {
+  underline: "font-medium text-fg underline",
+  hover: "hover:underline",
+  muted: "text-muted transition-colors duration-(--jasro-speed-fast) hover:text-fg",
+};
+
+export interface LinkStyle {
+  /** underline is for a link inside a text, hover for a name or a title, muted for a menu. */
+  variant?: keyof typeof links;
+  className?: string;
+}
+
+/** The look of a text link for the link of your router: <Link className={linkClass()} to="/">. */
+export function linkClass({ variant = "underline", className }: LinkStyle = {}) {
+  return twMerge(linkBase, links[variant], className);
+}
+
+export interface TextLinkProps extends Omit<ComponentProps<"a">, "className">, LinkStyle {}
+
+/** A link that looks like a text, not like a button. */
+export function TextLink({ variant, className, ...props }: TextLinkProps) {
+  return <a className={linkClass({ variant, className })} {...props} />;
+}
+
 export type CodeProps = ComponentProps<"code">;
 
 /** A short piece of code inside a text. Its size follows the text around it. */

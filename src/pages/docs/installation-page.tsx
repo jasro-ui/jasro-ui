@@ -1,6 +1,6 @@
 import { Code, Text } from "@jasro/typography.tsx";
 
-import { CodeBlock, DocsSection } from "@/pages/docs/components/docs-content.tsx";
+import { DocsSection } from "@/pages/docs/components/docs-content.tsx";
 import { DocsPage } from "@/pages/docs/components/docs-page.tsx";
 import type { TocItem } from "@/pages/docs/components/docs-toc.tsx";
 import {
@@ -9,6 +9,7 @@ import {
   FrameworkMissing,
 } from "@/pages/docs/platform/framework-code.tsx";
 import { platformOf } from "@/pages/docs/platform/frameworks.ts";
+import { PackageCommand } from "@/pages/docs/platform/package-command.tsx";
 import { useFramework } from "@/pages/docs/platform/use-framework.ts";
 import { m } from "@/paraglide/messages.js";
 
@@ -67,7 +68,7 @@ function WebSteps({ isReact }: { isReact: boolean }) {
 
       <DocsSection id="init" title={m.install_init_title()}>
         <Text>{m.install_init_text()}</Text>
-        <CodeBlock>npx jasro-ui init</CodeBlock>
+        <PackageCommand>init</PackageCommand>
         {!isReact && <Text>{m.install_react_only()}</Text>}
         <Text>
           {m.install_init_result_before()} <Code>jasro.json</Code> {m.install_init_result_middle()}{" "}
@@ -77,9 +78,9 @@ function WebSteps({ isReact }: { isReact: boolean }) {
 
       <DocsSection id="add-component" title={m.install_add_title()}>
         <Text>{m.install_add_text()}</Text>
-        <CodeBlock>npx jasro-ui add button</CodeBlock>
+        <PackageCommand>add button</PackageCommand>
         <Text>{m.install_add_list()}</Text>
-        <CodeBlock>npx jasro-ui add</CodeBlock>
+        <PackageCommand>add</PackageCommand>
       </DocsSection>
 
       <DocsSection id="usage" title={m.install_usage_title()}>

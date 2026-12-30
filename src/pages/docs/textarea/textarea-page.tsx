@@ -58,7 +58,7 @@ export function TextareaPage() {
       demo="textarea-demo"
       sections={sections}
       props={props}
-      prev={{ title: "Tabs", to: "/docs/components/tabs" }}
+      prev={{ title: "Tags Input", to: "/docs/components/tags-input" }}
       next={{ title: "Toast", to: "/docs/components/toast" }}
     />
   );

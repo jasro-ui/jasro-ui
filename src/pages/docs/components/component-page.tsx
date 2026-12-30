@@ -46,12 +46,15 @@ export function ComponentPage({
   element,
   parts,
   baseUi,
+  // Компоненты на Base UI без скриптов не работают, поэтому HTML для них не показываем
+  hasHtml = !baseUi,
   note,
   usage,
   example: Example,
   demo,
   demoStill,
   onDemoAnimationChange,
+  previewClassName,
   sections,
   props = [],
   prev,
@@ -65,6 +68,8 @@ export function ComponentPage({
   parts?: ComponentPart[];
   /** Имя страницы в документации Base UI, если компонент собран на нём. */
   baseUi?: string;
+  /** Показывать ли готовый HTML примеров. */
+  hasHtml?: boolean;
   /** Важное замечание под примером использования. */
   note?: string;
   usage: string;
@@ -73,18 +78,19 @@ export function ComponentPage({
     animated?: string;
     onAnimationChange?: (animated: boolean) => void;
     hasHtml?: boolean;
+    previewClassName?: string;
   }>;
   demo: string;
   /** Тот же пример без анимации: в карточке появится переключатель. */
   demoStill?: string;
   onDemoAnimationChange?: (animated: boolean) => void;
+  /** Отступы вокруг примеров. Компоненту размером со страницу они не нужны. */
+  previewClassName?: string;
   sections: ComponentSection[];
   props?: ComponentProp[];
   prev?: PageLink;
   next?: PageLink;
 }) {
-  // Компоненты на Base UI без скриптов не работают, поэтому HTML для них не показываем
-  const hasHtml = !baseUi;
   const toc = [
     { id: "installation", title: m.component_installation() },
     { id: "usage", title: m.component_usage() },
@@ -100,6 +106,7 @@ export function ComponentPage({
         animated={demoStill && demo}
         onAnimationChange={onDemoAnimationChange}
         hasHtml={hasHtml}
+        previewClassName={previewClassName}
       />
 
       <DocsSection id="installation" title={m.component_installation()}>
@@ -117,7 +124,12 @@ export function ComponentPage({
         {sections.map(({ id, title, text, example, animated }) => (
           <DocsSection key={id} id={id} title={title()} level={3}>
             {text && <Text>{text()}</Text>}
-            <Example name={example} animated={animated} hasHtml={hasHtml} />
+            <Example
+              name={example}
+              animated={animated}
+              hasHtml={hasHtml}
+              previewClassName={previewClassName}
+            />
           </DocsSection>
         ))}
       </DocsSection>

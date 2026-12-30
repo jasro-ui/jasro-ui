@@ -5,7 +5,7 @@ import { twMerge } from "tailwind-merge";
 import { Button } from "../button";
 import { Input } from "../input";
 import { Label } from "../label";
-import { Text } from "../typography";
+import { Text, TextLink } from "../typography";
 
 // An example: put your own pages here.
 const columns = [
@@ -75,12 +75,12 @@ export function FooterSubscribe({ onSubscribe, className, ...props }: FooterSubs
               <ul className="grid gap-2">
                 {links.map((link) => (
                   <li key={link.title}>
-                    <a
+                    <TextLink
                       href={link.href}
-                      className="rounded-(--jasro-radius-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary text-muted transition-colors duration-(--jasro-speed-fast) hover:text-fg"
+                      variant="muted" 
                     >
                       {link.title}
-                    </a>
+                    </TextLink>
                   </li>
                 ))}
               </ul>
@@ -115,9 +115,9 @@ export function FooterSubscribe({ onSubscribe, className, ...props }: FooterSubs
                   Subscribe
                 </Button>
               </div>
-              <p id={`${id}-error`} role="alert" className="text-sm text-danger empty:hidden">
+              <Text id={`${id}-error`} role="alert" size="sm" className="text-danger empty:hidden">
                 {error}
-              </p>
+              </Text>
             </form>
           )}
         </div>

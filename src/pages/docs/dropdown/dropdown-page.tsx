@@ -106,7 +106,7 @@ export function DropdownPage() {
       sections={sections}
       props={props}
       prev={{ title: "Dialog", to: "/docs/components/dialog" }}
-      next={{ title: "File Upload", to: "/docs/components/file-upload" }}
+      next={{ title: "Empty", to: "/docs/components/empty" }}
     />
   );
 }

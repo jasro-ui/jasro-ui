@@ -3,7 +3,8 @@ import SiTelegram from "@icons-pack/react-simple-icons/icons/SiTelegram";
 import SiYoutube from "@icons-pack/react-simple-icons/icons/SiYoutube";
 import type { ComponentProps } from "react";
 import { twMerge } from "tailwind-merge";
-import { Text } from "../typography";
+import { Text, TextLink } from "../typography";
+import { buttonClass } from "../button";
 
 // An example: put your own pages here.
 const columns = [
@@ -61,12 +62,12 @@ export function Footer({ className, ...props }: Omit<ComponentProps<"footer">, "
               <ul className="grid gap-2">
                 {links.map((link) => (
                   <li key={link.title}>
-                    <a
+                    <TextLink
                       href={link.href}
-                      className="rounded-(--jasro-radius-sm) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary text-muted transition-colors duration-(--jasro-speed-fast) hover:text-fg"
+                      variant="muted" 
                     >
                       {link.title}
-                    </a>
+                    </TextLink>
                   </li>
                 ))}
               </ul>
@@ -83,7 +84,7 @@ export function Footer({ className, ...props }: Omit<ComponentProps<"footer">, "
                 <a
                   href={href}
                   aria-label={title}
-                  className="grid size-9 place-items-center rounded-(--jasro-radius) text-muted transition-colors duration-(--jasro-speed-fast) hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                  className={buttonClass({ variant: "ghost", size: "lg", iconOnly: true, className: "text-muted" })}
                 >
                   <Icon aria-hidden="true" className="size-4" />
                 </a>

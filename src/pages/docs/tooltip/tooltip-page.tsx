@@ -42,6 +42,7 @@ const props: ComponentProp[] = [
     text: m.prop_tooltip_side,
   },
   { name: "delay", type: `number`, value: `0`, text: m.prop_tooltip_delay },
+  { name: "disabled", type: `boolean`, value: `false`, text: m.prop_tooltip_disabled },
   { name: "animated", type: `boolean`, value: `true`, text: m.prop_animated },
 ];
 

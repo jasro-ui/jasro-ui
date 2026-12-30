@@ -59,7 +59,7 @@ export function CheckboxPage() {
       demo="checkbox-demo"
       sections={sections}
       props={props}
-      prev={{ title: "Carousel", to: "/docs/components/carousel" }}
+      prev={{ title: "Chart", to: "/docs/components/chart" }}
       next={{ title: "Combobox", to: "/docs/components/combobox" }}
     />
   );

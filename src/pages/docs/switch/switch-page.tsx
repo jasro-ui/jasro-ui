@@ -48,7 +48,7 @@ export function SwitchPage() {
       demoStill="switch-still"
       sections={sections}
       props={props}
-      prev={{ title: "Slider", to: "/docs/components/slider" }}
+      prev={{ title: "Stepper", to: "/docs/components/stepper" }}
       next={{ title: "Table", to: "/docs/components/table" }}
     />
   );

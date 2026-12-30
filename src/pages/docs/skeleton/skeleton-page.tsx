@@ -44,7 +44,7 @@ export function SkeletonPage() {
       demoStill="skeleton-still"
       sections={sections}
       props={props}
-      prev={{ title: "Sheet", to: "/docs/components/sheet" }}
+      prev={{ title: "Sidebar", to: "/docs/components/sidebar" }}
       next={{ title: "Slider", to: "/docs/components/slider" }}
     />
   );

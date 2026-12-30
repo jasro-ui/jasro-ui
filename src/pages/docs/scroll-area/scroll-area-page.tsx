@@ -55,7 +55,7 @@ export function ScrollAreaPage() {
 
       sections={sections}
       props={props}
-      prev={{ title: "Radio", to: "/docs/components/radio" }}
+      prev={{ title: "Rating", to: "/docs/components/rating" }}
       next={{ title: "Select", to: "/docs/components/select" }}
     />
   );

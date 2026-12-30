@@ -5,7 +5,6 @@ import { MaximizeIcon } from "lucide-react";
 import { useState } from "react";
 
 import { type PageLink, PageNav } from "@/components/page-nav.tsx";
-import { blockCode } from "@/pages/blocks/blocks-code.ts";
 import { type BlockItem, findBlock, getNeighbors } from "@/pages/blocks/blocks-list.ts";
 import { blockPreviews, isFooter, wideBlocks } from "@/pages/blocks/blocks-preview.tsx";
 import { DeviceFrame } from "@/pages/blocks/device-frame.tsx";
@@ -19,7 +18,7 @@ const linkTo = (block?: BlockItem): PageLink | undefined =>
   block && { title: block.title, to: "/blocks/$block", params: { block: block.id } };
 
 /** Страница блока. Если у него несколько вариантов, они стоят друг под другом. */
-export function BlockPage({ id }: { id: string }) {
+export function BlockPage({ id, codes }: { id: string; codes: Record<string, string> }) {
   const { title, description, variants } = findBlock(id)!;
   const { prev, next } = getNeighbors(id);
 
@@ -39,13 +38,13 @@ export function BlockPage({ id }: { id: string }) {
               <Text muted className="mt-1">
                 {variant.description}
               </Text>
-              <BlockCard id={variant.id} />
+              <BlockCard id={variant.id} code={codes[variant.id]!} />
             </section>
           ))}
         </div>
       ) : (
         // У каждого блока своя карточка: открытая вкладка «Код» не переходит к соседнему
-        <BlockCard key={id} id={id} />
+        <BlockCard key={id} id={id} code={codes[id]!} />
       )}
       <PageNav prev={linkTo(prev)} next={linkTo(next)} />
     </main>
@@ -53,7 +52,7 @@ export function BlockPage({ id }: { id: string }) {
 }
 
 /** Команда установки и живой пример во всю ширину, рядом его код. */
-function BlockCard({ id }: { id: string }) {
+function BlockCard({ id, code }: { id: string; code: string }) {
   const [deviceId, setDeviceId] = useState(NO_DEVICE);
   const device = devices.find((item) => item.id === deviceId);
 
@@ -63,7 +62,7 @@ function BlockCard({ id }: { id: string }) {
       <ComponentPreview
         component={blockPreviews[id]!}
         // Так импорты понятны и тем, кто копирует код руками
-        code={blockCode[id]!.replace(/"\.\.\/([\w-]+)"/g, '"@/components/ui/$1"')}
+        code={code.replace(/"\.\.\/([\w-]+)"/g, '"@/components/ui/$1"')}
         hasHtml={false}
         overlay={device && <DeviceFrame id={id} device={device} />}
         tools={<DeviceSwitch value={deviceId} onChange={setDeviceId} />}
