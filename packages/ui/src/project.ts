@@ -10,7 +10,7 @@ interface PackageJson {
   devDependencies?: Record<string, string>;
 }
 
-const SKIP = new Set(["node_modules", "dist", "build", "out"]);
+export const SKIP = new Set(["node_modules", "dist", "build", "out"]);
 export const TAILWIND_IMPORT = /^[ \t]*@import\s+["']tailwindcss["'][^;]*;/m;
 
 export async function installedPackages(cwd: string): Promise<Set<string>> {
@@ -49,6 +49,10 @@ export function missingPackages(items: { dependencies: string[] }[], installed: 
   return [...new Set(items.flatMap((item) => item.dependencies))].filter((spec) => !installed.has(packageName(spec)));
 }
 
+export function viteConfig(cwd: string): string | undefined {
+  return ["ts", "js", "mts", "mjs"].map((ext) => `vite.config.${ext}`).find((file) => existsSync(path.join(cwd, file)));
+}
+
 /** The lock file tells which one the project uses. In a new project it is the one that runs this command. */
 export function packageManager(cwd: string): string {
   const has = (file: string) => existsSync(path.join(cwd, file));
@@ -60,9 +64,9 @@ export function packageManager(cwd: string): string {
 }
 
 /** Without names it installs everything listed in package.json. */
-export function installPackages(cwd: string, packages: string[] = []): void {
+export function installPackages(cwd: string, packages: string[] = [], isDev = false): void {
   const manager = packageManager(cwd);
-  const args = [manager === "npm" || packages.length === 0 ? "install" : "add", ...packages];
+  const args = [manager === "npm" || packages.length === 0 ? "install" : "add", ...(isDev ? ["-D"] : []), ...packages];
   // On Windows npm is a .cmd file, which only starts through a shell.
   const windows = process.platform === "win32";
   const result = windows

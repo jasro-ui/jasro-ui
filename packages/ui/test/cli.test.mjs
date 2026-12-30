@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -426,4 +426,273 @@ test("add and init write down the version, update adds what a new version needs"
     assert.equal(read(dir, block), latest("login-01"));
     assert.equal(read(dir, BUTTON), NEW);
   });
+});
+
+/** A connected project with one component file, checked by the doctor. */
+const checkup = (code, { fix = false, theme = (css) => css } = {}) => {
+  const dir = project();
+  run(dir, "init", "-y");
+  writeFileSync(path.join(dir, "src/page.tsx"), code);
+  writeFileSync(path.join(dir, "src/styles/jasro.css"), theme(read(dir, "src/styles/jasro.css")));
+  const r = run(dir, "doctor", ...(fix ? ["--fix"] : []));
+  return { ...r, dir, text: read(dir, "src/page.tsx") };
+};
+const fixed = (code) => checkup(code, { fix: true }).text;
+
+test("doctor finds nothing wrong in the library itself", () => {
+  const dir = project();
+  run(dir, "init", "-y");
+  const names = JSON.parse(readFileSync(path.join(REGISTRY, "react/index.json"), "utf8")).map((item) => item.name);
+  withFakeNpm(dir, "add", ...names);
+  const r = run(dir, "doctor");
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /1\d\d files checked, no problems/);
+});
+
+test("doctor only reports until it is asked to fix", () => {
+  const code = '<div className="bg-white p-[13px]" />';
+  const r = checkup(code);
+  assert.equal(r.code, 1);
+  assert.equal(r.text, code);
+  assert.match(r.out, /src\/page\.tsx[^]*1  color[^]*→ bg-bg[^]*1  spacing[^]*→ p-3\.5 \(14px\)[^]*2 can be fixed/);
+  assert.match(run(project(), "doctor").out, /Run first: npx jasro-ui init/);
+  assert.match(run(r.dir, "doctor", "src/nope").out, /not found/);
+  assert.match(run(r.dir, "doctor", "../..").out, /must be inside/);
+  assert.equal(run(r.dir, "doctor", "src/styles").code, 0);
+});
+
+test("doctor --fix moves colors to the theme and drops their dark twins", () => {
+  assert.equal(
+    fixed('<div className="bg-white dark:bg-gray-900 border-gray-200 hover:bg-gray-100 text-[#6b7280]" />'),
+    '<div className="bg-bg border-line hover:bg-soft text-muted" />',
+  );
+  assert.equal(
+    fixed('<button className="bg-black text-white hover:bg-gray-800">Buy</button>'),
+    '<button className="bg-primary text-primary-fg hover:bg-primary/85">Buy</button>',
+  );
+  assert.equal(fixed('const a = "dark:bg-gray-900 bg-white";'), 'const a = "bg-bg";');
+  assert.equal(fixed('<p className={`a ${on ? "bg-gray-50" : "x"}`}>It\'s</p>'), '<p className={`a ${on ? "bg-surface" : "x"}`}>It\'s</p>');
+});
+
+test("doctor leaves to a person what it cannot be sure about", () => {
+  for (const code of [
+    '<span className="bg-blue-500 text-white">New</span>',
+    // The text would vanish on the dark box around it, and on a page that turned dark without it.
+    '<footer className="bg-gray-900 text-white"><p className="text-gray-400">a</p></footer>',
+    '<div className="bg-white"><footer className="bg-gray-900" /></div>',
+  ]) {
+    const r = checkup(code, { fix: true });
+    assert.equal(r.code, 1, code);
+    assert.equal(r.text.includes("text-muted") || r.text.includes("bg-bg"), false, r.text);
+  }
+  for (const code of [
+    '<img alt="QR" className="bg-white p-2" />',
+    '<i className="size-4 rounded-full bg-white" />',
+    '<div className="bg-black/50"><a className="bg-white text-black">Go</a></div>',
+    "// text-gray-500\n/* bg-gray-100 */",
+    '// jasro-ignore\n<b className="bg-green-500" />',
+    '<p className="p-[3px] mt-[calc(1rem+2px)] top-[13px]" />',
+  ]) {
+    assert.equal(checkup(code).code, 0, code);
+  }
+});
+
+test("doctor --fix moves spacing to the scale", () => {
+  assert.equal(
+    fixed('<p className="mt-[16px] -ml-[7px] mb-[-12px] sm:!px-[10px] gap-x-[1.5rem]" />'),
+    '<p className="mt-4 -ml-2 -mb-3 sm:!px-2.5 gap-x-6" />',
+  );
+});
+
+test("doctor makes unreadable theme colors and pairs of classes readable", () => {
+  const theme = (css) => css.replace("--jasro-muted: #666666", "--jasro-muted: #aaaaaa").replaceAll("--jasro-muted: #a0a0a0", "--jasro-muted: #444444");
+  const r = checkup('<b className="bg-primary text-muted" />', { fix: true, theme });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.text, '<b className="bg-primary text-primary-fg" />');
+  const values = [...read(r.dir, "src/styles/jasro.css").matchAll(/--jasro-muted: (#\w+)/g)].map((match) => match[1]);
+  assert.equal(values.length, 3);
+  // Both dark blocks, by choice and by the system, get the same color.
+  assert.equal(values[1], values[2]);
+  assert.ok(!values.includes("#aaaaaa") && !values.includes("#444444"));
+  const named = checkup("", { theme: (css) => css.replace("--jasro-muted: #666666", "--jasro-muted: gray") });
+  assert.match(named.out, /Contrast not checked[^]*--jasro-muted: gray/);
+});
+
+test("doctor finds what a keyboard or a screen reader cannot use", () => {
+  const icon = 'import { X } from "lucide-react";\n';
+  for (const code of [
+    '<img src="a.png" />',
+    `${icon}<button onClick={() => a > b}><X size={16} /></button>`,
+    `${icon}<Button iconOnly><X /></Button>`,
+    '<input type="text" placeholder="Name" />',
+    "<div onClick={() => go()}>Open</div>",
+  ]) {
+    assert.match(checkup(code).out, /accessibility/, code);
+  }
+  for (const code of [
+    '<img src="a.png" alt="" />',
+    `${icon}<button aria-label="Close"><X /></button>`,
+    `${icon}<button><X /> Close</button>`,
+    `${icon}<Trigger aria-label="Menu" render={<Button iconOnly />}><X /></Trigger>`,
+    '<label>Name <input type="text" /></label>',
+    "<input {...props} />",
+    "const f = useRef<img>(null); const g = a<b;",
+  ]) {
+    assert.equal(checkup(code).code, 0, code);
+  }
+  assert.equal(fixed('<a tabIndex={3} className="focus:outline-none">a</a>'), '<a tabIndex={0} className="">a</a>');
+  assert.equal(checkup('<a className="focus:outline-none focus:ring-2">a</a>').code, 0);
+});
+
+/** A connected project that can find Vite, which brings the parser. */
+const viteProject = (files) => {
+  const dir = project();
+  run(dir, "init", "-y");
+  mkdirSync(path.join(dir, "node_modules"));
+  symlinkSync(fileURLToPath(new URL("../../../node_modules/vite", import.meta.url)), path.join(dir, "node_modules/vite"), "junction");
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    writeFileSync(path.join(dir, file), text);
+  }
+  return dir;
+};
+const paragraphs = (count, name) => Array.from({ length: count }, (_, i) => `        <p>${name} ${i}</p>`).join("\n");
+
+test("architect shows a plan, and changes only what was chosen", () => {
+  const card = (icon, title) => `        <div className="rounded-xl border p-6">
+          <${icon} className="size-6" />
+          <h3 className="text-lg font-semibold">${title}</h3>
+          <p className="text-muted">Some text about ${title}</p>
+          <a href="/${title}">Read more</a>
+        </div>`;
+  const page = `import { useEffect, useState } from "react";
+import { Bell, Star, Zap } from "lucide-react";
+import { Badge } from "../../components/Badge";
+
+const faq = [{ q: "One?" }, { q: "Two?" }];
+
+export function HomePage({ user }: { user: string }) {
+  const [count, setCount] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
+  useEffect(() => {
+    document.title = String(count);
+  }, [count]);
+${Array.from({ length: 12 }, (_, i) => `  const value${i} = count + ${i};`).join("\n")}
+
+  return (
+    <main>
+      <section id="hero">
+${paragraphs(80, "Hero")}
+      </section>
+      <section id="controls">
+        <button onClick={() => setCount(count + 1)}>{user} {value3} {isOpen ? "a" : "b"}</button>
+        <button onClick={() => setIsOpen(!isOpen)}>Open</button>
+        <Badge />
+      </section>
+      <section id="cards">
+${card("Zap", "Fast")}
+${card("Star", "Good")}
+${card("Bell", "Loud")}
+      </section>
+      <section id="faq">
+        {faq.map((item) => (
+          <b key={item.q}>{item.q}</b>
+        ))}
+${paragraphs(30, "Faq")}
+      </section>
+    </main>
+  );
+}
+`;
+  const files = {
+    "src/pages/home/HomePage.tsx": page,
+    "src/components/Badge.tsx": "export function Badge() {\n  return <i>!</i>;\n}\n",
+  };
+  const dir = viteProject(files);
+  const plan = run(dir, "architect").out;
+  assert.match(plan, /1\. Make HomePageCard[^]*props: icon, title, text, href[^]*Take Hero out[^]*Take Faq out[^]*with faq[^]*useHomePage[^]*Move Badge\.tsx/);
+  assert.equal(read(dir, "src/pages/home/HomePage.tsx"), page);
+  assert.match(run(dir, "architect", "--apply", "99").out, /Choose numbers from 1/);
+
+  assert.equal(run(dir, "architect", "--apply", "2").code, 0);
+  assert.match(read(dir, "src/pages/home/components/Hero.tsx"), /^export function Hero\(\) \{\n  return \(\n    <section id="hero">\n      <p>Hero 0/);
+  assert.ok(existsSync(path.join(dir, "src/components/Badge.tsx")));
+
+  const all = viteProject(files);
+  const r = run(all, "architect", "--apply", "all");
+  assert.equal(r.code, 0, r.out);
+  const next = read(all, "src/pages/home/HomePage.tsx");
+  assert.match(next, /const \{ count, setCount, isOpen, setIsOpen, value3 \} = useHomePage\(\);/);
+  assert.match(next, /<Hero \/>\n[^]*<Cards \/>\n\s*<Faq \/>/);
+  assert.match(next, /from "\.\/components\/Badge"/);
+  assert.doesNotMatch(next, /lucide-react|useState|const faq/);
+  assert.match(read(all, "src/pages/home/components/Cards.tsx"), /<HomePageCard icon=\{<Zap className="size-6" \/>\} title="Fast"/);
+  assert.match(read(all, "src/pages/home/components/Faq.tsx"), /const faq =[^]*export function Faq/);
+  assert.ok(!existsSync(path.join(all, "src/components/Badge.tsx")));
+});
+
+test("inspect marks elements and writes changes where they belong", async () => {
+  const { loadParser } = await import("../dist/parser.js");
+  const { describe, editClasses, editText, mark } = await import("../dist/inspect/source.js");
+  const { setClass } = await import("../dist/inspect/classes.js");
+  const parse = await loadParser(fileURLToPath(new URL("../../..", import.meta.url)));
+  const code = `const base = "p-4";
+export const A = ({ className }: { className?: string }) => (
+  <>
+    <h1 className="text-3xl text-muted hover:text-fg">Привет</h1>
+    <Button>Save</Button>
+    <p className={twMerge(base, className)}>{1 + 1} a</p>
+    <i className={className} />
+  </>
+);
+`;
+  const at = (tag) => code.indexOf(`<${tag}`);
+  const marked = mark(code, "a.tsx", parse);
+  assert.match(marked, new RegExp(`<h1 data-jasro-at="a.tsx:${at("h1")}" className`));
+  assert.match(marked, new RegExp(`<Button data-jasro-use="a.tsx:${at("Button")}">`));
+  assert.equal(marked.split("\n").length, code.split("\n").length);
+
+  const color = (tag, name) => editClasses(code, "a.tsx", at(tag), parse, (old) => setClass(old, "color", name));
+  assert.match(color("h1", "text-danger"), /"text-3xl text-danger hover:text-fg"/);
+  assert.match(color("h1", ""), /"text-3xl hover:text-fg"/);
+  assert.match(color("Button", "text-fg"), /<Button className="text-fg">Save/);
+  assert.match(color("p", "text-fg"), /const base = "p-4 text-fg"/);
+  assert.equal(describe(code, "a.tsx", at("i"), parse).classes, undefined);
+  assert.equal(describe(code, "a.tsx", at("p"), parse).text, undefined);
+  assert.match(editText(code, "a.tsx", at("h1"), parse, "Hi"), />Hi<\/h1>/);
+  assert.match(editText(code, "a.tsx", at("h1"), parse, "a {b}"), />\{"a \{b\}"\}<\/h1>/);
+  assert.throws(() => describe(code, "a.tsx", 5, parse), /has changed/);
+});
+
+test("inspect adds its plugin to the Vite config once", () => {
+  const dir = project({ dependencies: { react: "^19", tailwindcss: "^4" }, devDependencies: { vite: "^8" } });
+  writeFileSync(path.join(dir, "vite.config.ts"), 'import react from "@vitejs/plugin-react";\n\nexport default { plugins: [react()] };\n');
+  assert.match(run(dir, "inspect").out, /Nothing was changed/);
+  assert.match(withFakeNpm(dir, "inspect", "-y").out, /npm install -D jasro-ui@/);
+  const config = read(dir, "vite.config.ts");
+  assert.match(config, /import \{ jasroInspect \} from "jasro-ui\/vite";[^]*plugins: \[jasroInspect\(\), react\(\)\]/);
+  withFakeNpm(dir, "inspect", "-y");
+  assert.equal(read(dir, "vite.config.ts"), config);
+  assert.match(run(project(), "inspect", "-y").out, /projects with Vite/);
+});
+
+test("snap sees a changed point, and reads the pictures it writes", async () => {
+  const { compare, readPng, writePng } = await import("../dist/snap/png.js");
+  const picture = (width, height) => ({ width, height, data: Uint8Array.from({ length: width * height * 4 }, (_, i) => (i % 4 === 3 ? 255 : (i * 7) % 256)) });
+  const before = picture(9, 5);
+  assert.deepEqual(readPng(writePng(before)), before);
+  const after = { ...before, data: before.data.slice() };
+  assert.equal(compare(before, after).changed, 0);
+  after.data[40] = (after.data[40] + 100) % 256;
+  assert.equal(compare(before, after).changed, 1);
+  assert.equal(compare(before, picture(9, 6)).changed, 9);
+});
+
+test("preview draws a QR code of the right size, and explains what is missing", async () => {
+  const { qrCode } = await import("../dist/preview/qr.js");
+  assert.deepEqual([17, 32, 53, 78, 106, 107].map((size) => qrCode("a".repeat(size))?.length), [21, 25, 29, 33, 37, undefined]);
+  const dir = project();
+  run(dir, "init", "-y");
+  assert.match(run(dir, "preview", "button").out, /"button" is not in this project/);
+  assert.match(run(dir, "snap").out, /no components yet/);
 });

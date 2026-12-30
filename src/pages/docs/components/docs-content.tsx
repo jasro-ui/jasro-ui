@@ -39,7 +39,16 @@ const tokenColors: Record<TokenKind, string> = {
   attribute: "text-code-attribute",
 };
 
-export function CodeBlock({ children, className }: { children: string; className?: string }) {
+export function CodeBlock({
+  children,
+  className,
+  isOutput = false,
+}: {
+  children: string;
+  className?: string;
+  /** Вывод команды, а не код: без подсветки. */
+  isOutput?: boolean;
+}) {
   const { copied, copy } = useCopy();
 
   return (
@@ -48,14 +57,15 @@ export function CodeBlock({ children, className }: { children: string; className
         className={`max-h-112 w-full overflow-auto rounded-lg border bg-surface py-3.5 pr-12 pl-4 font-mono text-sm leading-6 ${className ?? ""}`}
       >
         <code>
-          {highlight(children).map(({ text, kind }, index) =>
-            kind ? (
-              <span key={index} className={tokenColors[kind]}>
-                {text}
-              </span>
-            ) : (
-              text
-            ),
+          {(isOutput ? [{ text: children, kind: undefined }] : highlight(children)).map(
+            ({ text, kind }, index) =>
+              kind ? (
+                <span key={index} className={tokenColors[kind]}>
+                  {text}
+                </span>
+              ) : (
+                text
+              ),
           )}
         </code>
       </pre>

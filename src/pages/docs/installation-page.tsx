@@ -23,7 +23,6 @@ const sections = [
   { id: "init", title: m.install_init_title },
   { id: "add-component", title: m.install_add_title },
   { id: "usage", title: m.install_usage_title },
-  { id: "update", title: m.install_update_title },
 ];
 
 export function InstallationPage() {
@@ -41,7 +40,7 @@ export function InstallationPage() {
       title={m.install_title()}
       description={m.install_description()}
       toc={tocItems}
-      next={{ title: "MCP", to: "/docs/mcp" }}
+      next={{ title: "Update", to: "/docs/update" }}
     >
       {isWeb ? (
         <WebSteps isReact={framework === "React"} />
@@ -89,12 +88,6 @@ function WebSteps({ isReact }: { isReact: boolean }) {
         <FrameworkCard title={m.code_tab()}>
           <FrameworkCode code={{ React: USAGE }} />
         </FrameworkCard>
-      </DocsSection>
-
-      <DocsSection id="update" title={m.install_update_title()}>
-        <Text>{m.install_update_text()}</Text>
-        <PackageCommand>update</PackageCommand>
-        <Text>{m.install_update_conflict()}</Text>
       </DocsSection>
     </>
   );

@@ -16,9 +16,15 @@ import { Route as ThemesRouteImport } from './apps/routes/themes'
 import { Route as BlocksIndexRouteImport } from './apps/routes/blocks/index'
 import { Route as BlocksBlockRouteImport } from './apps/routes/blocks/$block'
 import { Route as DocsIndexRouteImport } from './apps/routes/docs/index'
+import { Route as DocsArchitectRouteImport } from './apps/routes/docs/architect'
 import { Route as DocsColorsRouteImport } from './apps/routes/docs/colors'
+import { Route as DocsDoctorRouteImport } from './apps/routes/docs/doctor'
+import { Route as DocsInspectRouteImport } from './apps/routes/docs/inspect'
 import { Route as DocsInstallationRouteImport } from './apps/routes/docs/installation'
 import { Route as DocsMcpRouteImport } from './apps/routes/docs/mcp'
+import { Route as DocsPreviewRouteImport } from './apps/routes/docs/preview'
+import { Route as DocsSnapRouteImport } from './apps/routes/docs/snap'
+import { Route as DocsUpdateRouteImport } from './apps/routes/docs/update'
 import { Route as ViewBlockRouteImport } from './apps/routes/view.$block'
 import { Route as DocsComponentsAccordionRouteImport } from './apps/routes/docs/components/accordion'
 import { Route as DocsComponentsAlertRouteImport } from './apps/routes/docs/components/alert'
@@ -103,9 +109,24 @@ const DocsIndexRoute = DocsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DocsRouteRoute,
 } as any)
+const DocsArchitectRoute = DocsArchitectRouteImport.update({
+  id: '/architect',
+  path: '/architect',
+  getParentRoute: () => DocsRouteRoute,
+} as any)
 const DocsColorsRoute = DocsColorsRouteImport.update({
   id: '/colors',
   path: '/colors',
+  getParentRoute: () => DocsRouteRoute,
+} as any)
+const DocsDoctorRoute = DocsDoctorRouteImport.update({
+  id: '/doctor',
+  path: '/doctor',
+  getParentRoute: () => DocsRouteRoute,
+} as any)
+const DocsInspectRoute = DocsInspectRouteImport.update({
+  id: '/inspect',
+  path: '/inspect',
   getParentRoute: () => DocsRouteRoute,
 } as any)
 const DocsInstallationRoute = DocsInstallationRouteImport.update({
@@ -116,6 +137,21 @@ const DocsInstallationRoute = DocsInstallationRouteImport.update({
 const DocsMcpRoute = DocsMcpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => DocsRouteRoute,
+} as any)
+const DocsPreviewRoute = DocsPreviewRouteImport.update({
+  id: '/preview',
+  path: '/preview',
+  getParentRoute: () => DocsRouteRoute,
+} as any)
+const DocsSnapRoute = DocsSnapRouteImport.update({
+  id: '/snap',
+  path: '/snap',
+  getParentRoute: () => DocsRouteRoute,
+} as any)
+const DocsUpdateRoute = DocsUpdateRouteImport.update({
+  id: '/update',
+  path: '/update',
   getParentRoute: () => DocsRouteRoute,
 } as any)
 const ViewBlockRoute = ViewBlockRouteImport.update({
@@ -374,9 +410,15 @@ export interface FileRoutesByFullPath {
   '/blocks': typeof BlocksRouteWithChildren
   '/themes': typeof ThemesRoute
   '/blocks/$block': typeof BlocksBlockRoute
+  '/docs/architect': typeof DocsArchitectRoute
   '/docs/colors': typeof DocsColorsRoute
+  '/docs/doctor': typeof DocsDoctorRoute
+  '/docs/inspect': typeof DocsInspectRoute
   '/docs/installation': typeof DocsInstallationRoute
   '/docs/mcp': typeof DocsMcpRoute
+  '/docs/preview': typeof DocsPreviewRoute
+  '/docs/snap': typeof DocsSnapRoute
+  '/docs/update': typeof DocsUpdateRoute
   '/view/$block': typeof ViewBlockRoute
   '/blocks/': typeof BlocksIndexRoute
   '/docs/': typeof DocsIndexRoute
@@ -432,9 +474,15 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/themes': typeof ThemesRoute
   '/blocks/$block': typeof BlocksBlockRoute
+  '/docs/architect': typeof DocsArchitectRoute
   '/docs/colors': typeof DocsColorsRoute
+  '/docs/doctor': typeof DocsDoctorRoute
+  '/docs/inspect': typeof DocsInspectRoute
   '/docs/installation': typeof DocsInstallationRoute
   '/docs/mcp': typeof DocsMcpRoute
+  '/docs/preview': typeof DocsPreviewRoute
+  '/docs/snap': typeof DocsSnapRoute
+  '/docs/update': typeof DocsUpdateRoute
   '/view/$block': typeof ViewBlockRoute
   '/blocks': typeof BlocksIndexRoute
   '/docs': typeof DocsIndexRoute
@@ -493,9 +541,15 @@ export interface FileRoutesById {
   '/blocks': typeof BlocksRouteWithChildren
   '/themes': typeof ThemesRoute
   '/blocks/$block': typeof BlocksBlockRoute
+  '/docs/architect': typeof DocsArchitectRoute
   '/docs/colors': typeof DocsColorsRoute
+  '/docs/doctor': typeof DocsDoctorRoute
+  '/docs/inspect': typeof DocsInspectRoute
   '/docs/installation': typeof DocsInstallationRoute
   '/docs/mcp': typeof DocsMcpRoute
+  '/docs/preview': typeof DocsPreviewRoute
+  '/docs/snap': typeof DocsSnapRoute
+  '/docs/update': typeof DocsUpdateRoute
   '/view/$block': typeof ViewBlockRoute
   '/blocks/': typeof BlocksIndexRoute
   '/docs/': typeof DocsIndexRoute
@@ -555,9 +609,15 @@ export interface FileRouteTypes {
     | '/blocks'
     | '/themes'
     | '/blocks/$block'
+    | '/docs/architect'
     | '/docs/colors'
+    | '/docs/doctor'
+    | '/docs/inspect'
     | '/docs/installation'
     | '/docs/mcp'
+    | '/docs/preview'
+    | '/docs/snap'
+    | '/docs/update'
     | '/view/$block'
     | '/blocks/'
     | '/docs/'
@@ -613,9 +673,15 @@ export interface FileRouteTypes {
     | '/'
     | '/themes'
     | '/blocks/$block'
+    | '/docs/architect'
     | '/docs/colors'
+    | '/docs/doctor'
+    | '/docs/inspect'
     | '/docs/installation'
     | '/docs/mcp'
+    | '/docs/preview'
+    | '/docs/snap'
+    | '/docs/update'
     | '/view/$block'
     | '/blocks'
     | '/docs'
@@ -673,9 +739,15 @@ export interface FileRouteTypes {
     | '/blocks'
     | '/themes'
     | '/blocks/$block'
+    | '/docs/architect'
     | '/docs/colors'
+    | '/docs/doctor'
+    | '/docs/inspect'
     | '/docs/installation'
     | '/docs/mcp'
+    | '/docs/preview'
+    | '/docs/snap'
+    | '/docs/update'
     | '/view/$block'
     | '/blocks/'
     | '/docs/'
@@ -787,11 +859,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsIndexRouteImport
       parentRoute: typeof DocsRouteRoute
     }
+    '/docs/architect': {
+      id: '/docs/architect'
+      path: '/architect'
+      fullPath: '/docs/architect'
+      preLoaderRoute: typeof DocsArchitectRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
     '/docs/colors': {
       id: '/docs/colors'
       path: '/colors'
       fullPath: '/docs/colors'
       preLoaderRoute: typeof DocsColorsRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
+    '/docs/doctor': {
+      id: '/docs/doctor'
+      path: '/doctor'
+      fullPath: '/docs/doctor'
+      preLoaderRoute: typeof DocsDoctorRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
+    '/docs/inspect': {
+      id: '/docs/inspect'
+      path: '/inspect'
+      fullPath: '/docs/inspect'
+      preLoaderRoute: typeof DocsInspectRouteImport
       parentRoute: typeof DocsRouteRoute
     }
     '/docs/installation': {
@@ -806,6 +899,27 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/docs/mcp'
       preLoaderRoute: typeof DocsMcpRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
+    '/docs/preview': {
+      id: '/docs/preview'
+      path: '/preview'
+      fullPath: '/docs/preview'
+      preLoaderRoute: typeof DocsPreviewRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
+    '/docs/snap': {
+      id: '/docs/snap'
+      path: '/snap'
+      fullPath: '/docs/snap'
+      preLoaderRoute: typeof DocsSnapRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
+    '/docs/update': {
+      id: '/docs/update'
+      path: '/update'
+      fullPath: '/docs/update'
+      preLoaderRoute: typeof DocsUpdateRouteImport
       parentRoute: typeof DocsRouteRoute
     }
     '/view/$block': {
@@ -1148,9 +1262,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface DocsRouteRouteChildren {
+  DocsArchitectRoute: typeof DocsArchitectRoute
   DocsColorsRoute: typeof DocsColorsRoute
+  DocsDoctorRoute: typeof DocsDoctorRoute
+  DocsInspectRoute: typeof DocsInspectRoute
   DocsInstallationRoute: typeof DocsInstallationRoute
   DocsMcpRoute: typeof DocsMcpRoute
+  DocsPreviewRoute: typeof DocsPreviewRoute
+  DocsSnapRoute: typeof DocsSnapRoute
+  DocsUpdateRoute: typeof DocsUpdateRoute
   DocsIndexRoute: typeof DocsIndexRoute
   DocsComponentsAccordionRoute: typeof DocsComponentsAccordionRoute
   DocsComponentsAlertRoute: typeof DocsComponentsAlertRoute
@@ -1202,9 +1322,15 @@ interface DocsRouteRouteChildren {
 }
 
 const DocsRouteRouteChildren: DocsRouteRouteChildren = {
+  DocsArchitectRoute: DocsArchitectRoute,
   DocsColorsRoute: DocsColorsRoute,
+  DocsDoctorRoute: DocsDoctorRoute,
+  DocsInspectRoute: DocsInspectRoute,
   DocsInstallationRoute: DocsInstallationRoute,
   DocsMcpRoute: DocsMcpRoute,
+  DocsPreviewRoute: DocsPreviewRoute,
+  DocsSnapRoute: DocsSnapRoute,
+  DocsUpdateRoute: DocsUpdateRoute,
   DocsIndexRoute: DocsIndexRoute,
   DocsComponentsAccordionRoute: DocsComponentsAccordionRoute,
   DocsComponentsAlertRoute: DocsComponentsAlertRoute,

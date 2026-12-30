@@ -51,7 +51,7 @@ export function McpPage() {
       title="MCP"
       description={m.mcp_description()}
       toc={sections.map(({ id, title }) => ({ id, title: title() }))}
-      prev={{ title: m.install_title(), to: "/docs/installation" }}
+      prev={{ title: "Snap", to: "/docs/snap" }}
       next={{ title: "Accordion", to: "/docs/components/accordion" }}
     >
       <DocsSection id="connect" title={m.mcp_connect_title()}>
