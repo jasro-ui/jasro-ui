@@ -189,3 +189,46 @@ test("mcp adds components, sets the project up the first time and explains mista
   await mcp(dir, call(1, "add", { names: ["button"] }));
   assert.equal(read(dir, "src/components/ui/button.tsx"), "mine");
 });
+
+test("mcp init connects a client and keeps its other servers", () => {
+  const dir = project();
+  mkdirSync(path.join(dir, ".cursor"));
+  writeFileSync(path.join(dir, ".cursor/mcp.json"), '\uFEFF{ "a": 1, "mcpServers": { "other": { "command": "x" } } }');
+  assert.equal(run(dir, "mcp", "init", "--client", "cursor").code, 0);
+  const cursor = JSON.parse(read(dir, ".cursor/mcp.json"));
+  assert.deepEqual([cursor.a, cursor.mcpServers.other.command, cursor.mcpServers.jasro.command], [1, "x", "npx"]);
+  assert.match(run(dir, "mcp", "init", "--client", "cursor").out, /already has/);
+
+  run(dir, "mcp", "init", "--client", "claude");
+  assert.deepEqual(JSON.parse(read(dir, ".mcp.json")).mcpServers.jasro.args, ["-y", "jasro-ui@latest", "mcp"]);
+  run(dir, "mcp", "init", "--client", "vscode");
+  assert.ok(JSON.parse(read(dir, ".vscode/mcp.json")).servers.jasro);
+});
+
+test("mcp init adds itself to the settings of Codex once", () => {
+  const dir = project();
+  const before = process.env.CODEX_HOME;
+  process.env.CODEX_HOME = dir;
+  writeFileSync(path.join(dir, "config.toml"), 'model = "x"\n[mcp_servers.other]\ncommand = "y"');
+  run(dir, "mcp", "init", "--client", "codex");
+  run(dir, "mcp", "init", "--client", "codex");
+  if (before === undefined) delete process.env.CODEX_HOME;
+  else process.env.CODEX_HOME = before;
+  assert.equal(
+    read(dir, "config.toml"),
+    'model = "x"\n[mcp_servers.other]\ncommand = "y"\n\n[mcp_servers.jasro]\ncommand = "npx"\nargs = ["-y","jasro-ui@latest","mcp"]\n',
+  );
+});
+
+test("mcp init leaves a file it cannot read as it is, and names the clients it knows", () => {
+  const dir = project();
+  const text = '{\n  // mine\n  "servers": {}\n}';
+  mkdirSync(path.join(dir, ".vscode"));
+  writeFileSync(path.join(dir, ".vscode/mcp.json"), text);
+  const r = run(dir, "mcp", "init", "--client", "vscode");
+  assert.equal(r.code, 1);
+  assert.match(r.out, /yourself/);
+  assert.equal(read(dir, ".vscode/mcp.json"), text);
+  assert.match(run(dir, "mcp", "init", "--client", "nope").out, /claude, cursor, vscode, codex/);
+  assert.match(run(dir, "mcp", "init").out, /--client claude\|cursor/);
+});

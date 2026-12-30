@@ -18,6 +18,7 @@ import { Route as BlocksBlockRouteImport } from './apps/routes/blocks/$block'
 import { Route as DocsIndexRouteImport } from './apps/routes/docs/index'
 import { Route as DocsColorsRouteImport } from './apps/routes/docs/colors'
 import { Route as DocsInstallationRouteImport } from './apps/routes/docs/installation'
+import { Route as DocsMcpRouteImport } from './apps/routes/docs/mcp'
 import { Route as ViewBlockRouteImport } from './apps/routes/view.$block'
 import { Route as DocsComponentsAccordionRouteImport } from './apps/routes/docs/components/accordion'
 import { Route as DocsComponentsAlertRouteImport } from './apps/routes/docs/components/alert'
@@ -110,6 +111,11 @@ const DocsColorsRoute = DocsColorsRouteImport.update({
 const DocsInstallationRoute = DocsInstallationRouteImport.update({
   id: '/installation',
   path: '/installation',
+  getParentRoute: () => DocsRouteRoute,
+} as any)
+const DocsMcpRoute = DocsMcpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => DocsRouteRoute,
 } as any)
 const ViewBlockRoute = ViewBlockRouteImport.update({
@@ -370,6 +376,7 @@ export interface FileRoutesByFullPath {
   '/blocks/$block': typeof BlocksBlockRoute
   '/docs/colors': typeof DocsColorsRoute
   '/docs/installation': typeof DocsInstallationRoute
+  '/docs/mcp': typeof DocsMcpRoute
   '/view/$block': typeof ViewBlockRoute
   '/blocks/': typeof BlocksIndexRoute
   '/docs/': typeof DocsIndexRoute
@@ -427,6 +434,7 @@ export interface FileRoutesByTo {
   '/blocks/$block': typeof BlocksBlockRoute
   '/docs/colors': typeof DocsColorsRoute
   '/docs/installation': typeof DocsInstallationRoute
+  '/docs/mcp': typeof DocsMcpRoute
   '/view/$block': typeof ViewBlockRoute
   '/blocks': typeof BlocksIndexRoute
   '/docs': typeof DocsIndexRoute
@@ -487,6 +495,7 @@ export interface FileRoutesById {
   '/blocks/$block': typeof BlocksBlockRoute
   '/docs/colors': typeof DocsColorsRoute
   '/docs/installation': typeof DocsInstallationRoute
+  '/docs/mcp': typeof DocsMcpRoute
   '/view/$block': typeof ViewBlockRoute
   '/blocks/': typeof BlocksIndexRoute
   '/docs/': typeof DocsIndexRoute
@@ -548,6 +557,7 @@ export interface FileRouteTypes {
     | '/blocks/$block'
     | '/docs/colors'
     | '/docs/installation'
+    | '/docs/mcp'
     | '/view/$block'
     | '/blocks/'
     | '/docs/'
@@ -605,6 +615,7 @@ export interface FileRouteTypes {
     | '/blocks/$block'
     | '/docs/colors'
     | '/docs/installation'
+    | '/docs/mcp'
     | '/view/$block'
     | '/blocks'
     | '/docs'
@@ -664,6 +675,7 @@ export interface FileRouteTypes {
     | '/blocks/$block'
     | '/docs/colors'
     | '/docs/installation'
+    | '/docs/mcp'
     | '/view/$block'
     | '/blocks/'
     | '/docs/'
@@ -787,6 +799,13 @@ declare module '@tanstack/react-router' {
       path: '/installation'
       fullPath: '/docs/installation'
       preLoaderRoute: typeof DocsInstallationRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
+    '/docs/mcp': {
+      id: '/docs/mcp'
+      path: '/mcp'
+      fullPath: '/docs/mcp'
+      preLoaderRoute: typeof DocsMcpRouteImport
       parentRoute: typeof DocsRouteRoute
     }
     '/view/$block': {
@@ -1131,6 +1150,7 @@ declare module '@tanstack/react-router' {
 interface DocsRouteRouteChildren {
   DocsColorsRoute: typeof DocsColorsRoute
   DocsInstallationRoute: typeof DocsInstallationRoute
+  DocsMcpRoute: typeof DocsMcpRoute
   DocsIndexRoute: typeof DocsIndexRoute
   DocsComponentsAccordionRoute: typeof DocsComponentsAccordionRoute
   DocsComponentsAlertRoute: typeof DocsComponentsAlertRoute
@@ -1184,6 +1204,7 @@ interface DocsRouteRouteChildren {
 const DocsRouteRouteChildren: DocsRouteRouteChildren = {
   DocsColorsRoute: DocsColorsRoute,
   DocsInstallationRoute: DocsInstallationRoute,
+  DocsMcpRoute: DocsMcpRoute,
   DocsIndexRoute: DocsIndexRoute,
   DocsComponentsAccordionRoute: DocsComponentsAccordionRoute,
   DocsComponentsAlertRoute: DocsComponentsAlertRoute,

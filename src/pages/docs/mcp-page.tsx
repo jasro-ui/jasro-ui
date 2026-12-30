@@ -4,6 +4,7 @@ import { Code, Text } from "@jasro/typography.tsx";
 
 import { CodeBlock, DocsSection } from "@/pages/docs/components/docs-content.tsx";
 import { DocsPage } from "@/pages/docs/components/docs-page.tsx";
+import { PackageCommand } from "@/pages/docs/platform/package-command.tsx";
 import { m } from "@/paraglide/messages.js";
 
 const config = (key: string) => `{
@@ -15,12 +16,13 @@ const config = (key: string) => `{
   }
 }`;
 
-/** Куда вписать сервер в каждой программе. Без файла это команда для терминала. */
+/** Команда сама дописывает эти настройки. Файл показываем для тех, кто хочет вписать их руками. */
 const clients = [
-  { name: "Claude Code", code: "claude mcp add jasro -- npx -y jasro-ui@latest mcp" },
-  { name: "Cursor", file: ".cursor/mcp.json", code: config("mcpServers") },
-  { name: "VS Code", file: ".vscode/mcp.json", code: config("servers") },
+  { id: "claude", name: "Claude Code", file: ".mcp.json", code: config("mcpServers") },
+  { id: "cursor", name: "Cursor", file: ".cursor/mcp.json", code: config("mcpServers") },
+  { id: "vscode", name: "VS Code", file: ".vscode/mcp.json", code: config("servers") },
   {
+    id: "codex",
     name: "Codex",
     file: "~/.codex/config.toml",
     code: `[mcp_servers.jasro]
@@ -62,16 +64,11 @@ export function McpPage() {
               </Tab>
             ))}
           </TabsList>
-          {clients.map(({ name, file, code }) => (
-            <TabsPanel key={name} value={name} className="grid grid-cols-1 gap-3">
+          {clients.map(({ id, name, file, code }) => (
+            <TabsPanel key={id} value={name} className="grid grid-cols-1 gap-4">
+              <PackageCommand>{`mcp init --client ${id}`}</PackageCommand>
               <Text size="sm" muted>
-                {file ? (
-                  <>
-                    {m.mcp_connect_file()} <Code>{file}</Code>
-                  </>
-                ) : (
-                  m.mcp_connect_terminal()
-                )}
+                {m.mcp_connect_file()} <Code>{file}</Code>
               </Text>
               <CodeBlock>{code}</CodeBlock>
             </TabsPanel>

@@ -43,8 +43,9 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+/** С @latest, иначе npx может взять из кэша старую версию без новых блоков. */
 export const commandFor = (manager: PackageManager, args: string) =>
-  `${runners[manager]} jasro-ui ${args}`;
+  `${runners[manager]} jasro-ui@latest ${args}`;
 
 /** Выбранный менеджер пакетов: общий для всех команд сайта, сохраняется в браузере. */
 export function usePackageManager() {

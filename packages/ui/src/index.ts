@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { add } from "./commands/add.ts";
 import { init } from "./commands/init.ts";
 import { mcp } from "./commands/mcp.ts";
+import { mcpInit } from "./commands/mcp-init.ts";
 import { CliError, log } from "./log.ts";
 
 const HELP = `jasro - UI components you copy into your project and own
@@ -14,13 +15,15 @@ Usage
   npx jasro-ui init                 set up jasro in this project
   npx jasro-ui add <name...>        copy components and blocks into this project
   npx jasro-ui add                  list available components and blocks
-  npx jasro-ui mcp                  server for AI tools: https://jasro.vercel.app/docs/mcp
+  npx jasro-ui mcp init             connect Claude Code, Cursor, VS Code or Codex to jasro
+  npx jasro-ui mcp                  the server itself, AI tools start it on their own
 
 Options
   -y, --yes          accept defaults, ask nothing
   -f, --force        init: replace an existing jasro.json and theme
       --overwrite    add: replace component files that already exist
       --registry     init: folder or https URL to load components from
+      --client       mcp init: claude, cursor, vscode or codex
       --cwd          project folder (default: current folder)
   -v, --version
   -h, --help`;
@@ -33,6 +36,7 @@ async function main(): Promise<void> {
       force: { type: "boolean", short: "f", default: false },
       overwrite: { type: "boolean", default: false },
       registry: { type: "string" },
+      client: { type: "string" },
       cwd: { type: "string", default: "." },
       version: { type: "boolean", short: "v", default: false },
       help: { type: "boolean", short: "h", default: false },
@@ -51,7 +55,9 @@ async function main(): Promise<void> {
     await init({ cwd, yes: values.yes, force: values.force, registry: values.registry });
   } else if (command === "add") {
     await add({ cwd, names, overwrite: values.overwrite });
-  } else if (command === "mcp") {
+  } else if (command === "mcp" && names[0] === "init") {
+    await mcpInit({ cwd, client: values.client });
+  } else if (command === "mcp" && names.length === 0) {
     await mcp({ cwd, version });
   } else {
     throw new CliError(`Unknown command "${command}". Run: npx jasro-ui --help`);

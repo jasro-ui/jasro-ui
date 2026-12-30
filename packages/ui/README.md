@@ -26,10 +26,10 @@ Components are styled with Tailwind classes. Classes you pass win over the built
 `npx jasro-ui mcp` is an MCP server: Claude Code, Cursor, VS Code and others can search the library, read the code and add components to your project.
 
 ```bash
-claude mcp add jasro -- npx -y jasro-ui@latest mcp
+npx jasro-ui@latest mcp init   # asks which tool you use and connects it
 ```
 
-Other tools: https://jasro.vercel.app/docs/mcp
+More: https://jasro.vercel.app/docs/mcp
 
 ## Adding or changing a component
 
