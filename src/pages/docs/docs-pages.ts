@@ -24,6 +24,13 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         description: m.install_description(),
         words: m.install_words(),
       },
+      {
+        title: "MCP",
+        to: "/docs/mcp",
+        description: m.mcp_description(),
+        words: m.mcp_words(),
+        isNew: true,
+      },
       // { title: m.sidebar_theming() },
       // { title: "CLI" },
       // { title: "Typeset" },

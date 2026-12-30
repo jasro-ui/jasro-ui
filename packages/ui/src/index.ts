@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 
 import { add } from "./commands/add.ts";
 import { init } from "./commands/init.ts";
+import { mcp } from "./commands/mcp.ts";
 import { CliError, log } from "./log.ts";
 
 const HELP = `jasro - UI components you copy into your project and own
@@ -13,6 +14,7 @@ Usage
   npx jasro-ui init                 set up jasro in this project
   npx jasro-ui add <name...>        copy components and blocks into this project
   npx jasro-ui add                  list available components and blocks
+  npx jasro-ui mcp                  server for AI tools: https://jasro.vercel.app/docs/mcp
 
 Options
   -y, --yes          accept defaults, ask nothing
@@ -39,15 +41,18 @@ async function main(): Promise<void> {
   const [command, ...names] = positionals;
   const cwd = path.resolve(values.cwd);
 
+  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+
   if (values.version) {
-    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-    console.log(pkg.version);
+    console.log(version);
   } else if (values.help || !command) {
     console.log(HELP);
   } else if (command === "init") {
     await init({ cwd, yes: values.yes, force: values.force, registry: values.registry });
   } else if (command === "add") {
     await add({ cwd, names, overwrite: values.overwrite });
+  } else if (command === "mcp") {
+    await mcp({ cwd, version });
   } else {
     throw new CliError(`Unknown command "${command}". Run: npx jasro-ui --help`);
   }

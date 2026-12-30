@@ -56,7 +56,7 @@
 
 ## Docs sidebar
 
-- Sections: how to start and use the library (Installation). Components: only components, in
+- Sections: how to start and use the library (Installation, MCP). Components: only components, in
   alphabetical order. Foundations come last: what all components share (Colors, Typography).
 - A new page needs a route, an item in `src/pages/docs/docs-pages.ts` (the sidebar and the search read it), a line in `localizedPages` in
   `vite.config.ts`, and `prev`/`next` links on the neighboring pages in the sidebar order.

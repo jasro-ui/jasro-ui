@@ -60,7 +60,7 @@ export function AccordionPage() {
       demoStill="accordion-still"
       sections={sections}
       props={props}
-      prev={{ title: m.install_title(), to: "/docs/installation" }}
+      prev={{ title: "MCP", to: "/docs/mcp" }}
       next={{ title: "Alert", to: "/docs/components/alert" }}
     />
   );

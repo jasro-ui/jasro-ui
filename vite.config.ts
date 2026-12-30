@@ -39,6 +39,7 @@ const localizedPages = [
   "/blocks/catalog",
   "/blocks/cart",
   "/docs/installation",
+  "/docs/mcp",
   "/docs/colors",
   "/docs/components/accordion",
   "/docs/components/alert",

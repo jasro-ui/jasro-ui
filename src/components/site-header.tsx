@@ -13,7 +13,7 @@ const navItems = [
     /** На телефоне три раздела помещаются только с коротким названием. */
     shortTitle: m.nav_docs_short,
     to: "/docs/installation",
-    sections: ["/docs/installation", "/docs/colors", "/docs/components/typography"],
+    sections: ["/docs/installation", "/docs/mcp", "/docs/colors", "/docs/components/typography"],
   },
   {
     title: m.nav_components,

@@ -125,3 +125,67 @@ test("add copies a block together with the components it needs", () => {
   }
   assert.match(run(dir, "add").out, /Components:[^]*button[^]*Blocks:[^]*login-01/);
 });
+
+/** Sends messages to the MCP server and returns its answers by id. */
+const mcp = async (cwd, ...messages) => {
+  const child = spawn(process.execPath, [CLI, "mcp", "--cwd", cwd], { stdio: ["pipe", "pipe", "inherit"] });
+  let out = "";
+  child.stdout.on("data", (part) => (out += part));
+  for (const message of messages) {
+    child.stdin.write(typeof message === "string" ? `${message}\n` : `${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
+  }
+  child.stdin.end();
+  await new Promise((done) => child.on("close", done));
+  // Every line is a message: nothing else may get into stdout.
+  return Object.fromEntries(out.trim().split("\n").map((line) => JSON.parse(line)).map((answer) => [answer.id, answer]));
+};
+const call = (id, name, args) => ({ id, method: "tools/call", params: { name, arguments: args } });
+
+test("mcp talks to old and new clients", async () => {
+  const meta = (version) => ({ _meta: { "io.modelcontextprotocol/protocolVersion": version } });
+  const r = await mcp(
+    project(),
+    { id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {} } },
+    { method: "notifications/initialized" },
+    { id: 2, method: "tools/list" },
+    { id: 3, method: "server/discover", params: meta("2026-07-28") },
+    { id: 4, method: "tools/list", params: meta("1900-01-01") },
+    { id: 5, method: "nope" },
+    call(6, "constructor", {}),
+    "not json",
+  );
+  assert.equal(r[1].result.protocolVersion, "2025-06-18");
+  assert.deepEqual(r[2].result.tools.map((tool) => tool.name), ["search", "get_code", "add"]);
+  assert.ok(r[3].result.supportedVersions.includes("2026-07-28"));
+  assert.equal(r[4].error.code, -32022);
+  assert.equal(r[5].error.code, -32601);
+  assert.equal(r[6].error.code, -32602);
+  assert.equal(r.null.error.code, -32700);
+});
+
+test("mcp finds components and shows their code without touching the project", async () => {
+  const dir = project();
+  const r = await mcp(dir, call(1, "search", { query: "login" }), call(2, "search", { type: "block" }), call(3, "get_code", { names: ["login-01"] }), call(4, "search", { query: "zzzz" }));
+  assert.match(r[1].result.content[0].text, /^- login-0\d \(block\)/);
+  assert.doesNotMatch(r[2].result.content[0].text, /\(component\)/);
+  assert.match(r[3].result.content[0].text, /export function Login01/);
+  assert.match(r[4].result.content[0].text, /Everything there is/);
+  assert.ok(!existsSync(path.join(dir, "jasro.json")));
+});
+
+test("mcp adds components, sets the project up the first time and explains mistakes", async () => {
+  const dir = project();
+  const bad = await mcp(dir, call(1, "add", { names: ["nope"] }), call(2, "add", { names: ["--overwrite"] }), call(3, "add", {}));
+  for (const id of [1, 2, 3]) assert.equal(bad[id].result.isError, true);
+  assert.ok(!existsSync(path.join(dir, "jasro.json")));
+
+  const r = await mcp(dir, call(1, "add", { names: ["button"] }));
+  assert.equal(r[1].result.isError, false);
+  assert.match(r[1].result.content[0].text, /src\/components\/ui\/button\.tsx/);
+  assert.match(read(dir, "src/components/ui/button.tsx"), /export function Button/);
+  assert.match(read(dir, "src/index.css"), /jasro\.css/);
+
+  writeFileSync(path.join(dir, "src/components/ui/button.tsx"), "mine");
+  await mcp(dir, call(1, "add", { names: ["button"] }));
+  assert.equal(read(dir, "src/components/ui/button.tsx"), "mine");
+});

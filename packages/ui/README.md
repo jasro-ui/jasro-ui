@@ -21,6 +21,16 @@ React only for now. Requires Tailwind CSS 4.1 and Node 20 or newer.
 
 Components are styled with Tailwind classes. Classes you pass win over the built-in ones: `<Button className="h-12 rounded-full">`.
 
+## For AI tools
+
+`npx jasro-ui mcp` is an MCP server: Claude Code, Cursor, VS Code and others can search the library, read the code and add components to your project.
+
+```bash
+claude mcp add jasro -- npx -y jasro-ui@latest mcp
+```
+
+Other tools: https://jasro.vercel.app/docs/mcp
+
 ## Adding or changing a component
 
 Components are ordinary files in `components/react`.
