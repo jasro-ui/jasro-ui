@@ -5,7 +5,7 @@ import { twMerge } from "tailwind-merge";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { Text } from "../typography";
-import { AddToCart, ProductPicture, type ProductCardProps } from "./product-card";
+import { AddToCart, type ProductCardProps, ProductPicture, ProductRating } from "./product-card";
 
 export interface ProductCardSaleProps extends ProductCardProps {
   oldPrice: string;
@@ -26,6 +26,8 @@ export function ProductCardSale({
   left,
   image,
   href,
+  rating,
+  reviews,
   defaultLiked = false,
   onLike,
   onAdd,
@@ -80,6 +82,7 @@ export function ProductCardSale({
           <span className="sr-only">Old price:</span>
           <s className="text-muted">{oldPrice}</s>
         </p>
+        <ProductRating rating={rating} reviews={reviews} className="mt-1" />
         {left !== undefined && (
           <Text size="sm" muted>
             Only {left} left

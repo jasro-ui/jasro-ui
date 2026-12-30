@@ -38,6 +38,7 @@ const localizedPages = [
   "/blocks/product-card",
   "/blocks/catalog",
   "/blocks/cart",
+  "/blocks/checkout",
   "/docs/installation",
   "/docs/mcp",
   "/docs/colors",
@@ -92,6 +93,7 @@ const localizedPages = [
 
 /** Варианты названы по порядку: login-01, login-02… Блока с именем самой страницы среди них нет. */
 const numbered = new Set([
+  "/blocks/checkout",
   "/blocks/login",
   "/blocks/signup",
   "/blocks/verify-code",
@@ -218,6 +220,9 @@ const hiddenPages = [
   "/view/cart-table",
   "/view/cart-promo",
   "/view/cart-empty",
+  "/view/checkout-01",
+  "/view/checkout-02",
+  "/view/checkout-03",
   "/view/profile-cover",
   "/view/profile-card",
   "/view/profile-activity",

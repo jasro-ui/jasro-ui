@@ -207,6 +207,9 @@ export const CartSheet = lazyBlock(() => import("@jasro/blocks/cart-sheet.tsx"),
 export const CartTable = lazyBlock(() => import("@jasro/blocks/cart-table.tsx"), "CartTable");
 export const CartPromo = lazyBlock(() => import("@jasro/blocks/cart-promo.tsx"), "CartPromo");
 export const CartEmpty = lazyBlock(() => import("@jasro/blocks/cart-empty.tsx"), "CartEmpty");
+export const Checkout01 = lazyBlock(() => import("@jasro/blocks/checkout-01.tsx"), "Checkout01");
+export const Checkout02 = lazyBlock(() => import("@jasro/blocks/checkout-02.tsx"), "Checkout02");
+export const Checkout03 = lazyBlock(() => import("@jasro/blocks/checkout-03.tsx"), "Checkout03");
 export const Catalog = lazyBlock(() => import("@jasro/blocks/catalog.tsx"), "Catalog");
 export const CatalogFilters = lazyBlock(
   () => import("@jasro/blocks/catalog-filters.tsx"),

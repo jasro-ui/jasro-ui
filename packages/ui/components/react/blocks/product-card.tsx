@@ -4,6 +4,7 @@ import { type ComponentProps, useEffect, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Button, type ButtonProps } from "../button";
 import { NumberInput } from "../number-input";
+import { Rating } from "../rating";
 import { Text } from "../typography";
 
 export interface Product {
@@ -18,6 +19,10 @@ export interface Product {
 
 export interface ProductCardProps
   extends Omit<ComponentProps<"article">, "children" | "title">, Product {
+  /** The average mark, from 0 to 5. Without it there are no stars. */
+  rating?: number;
+  /** How many people gave it. */
+  reviews?: number;
   /** Put the product into the cart here. Throw an Error to show its text under the button. */
   onAdd?: () => void | Promise<void>;
 }
@@ -33,6 +38,8 @@ export function ProductCard({
   price,
   image,
   href,
+  rating,
+  reviews,
   onAdd,
   className,
   ...props
@@ -55,9 +62,32 @@ export function ProductCard({
         <Text size="sm" muted className="tabular-nums">
           {price}
         </Text>
+        <ProductRating rating={rating} reviews={reviews} className="mt-1" />
       </div>
       <AddToCart variant="outline" title={title} onAdd={onAdd} className="mt-auto" />
     </article>
+  );
+}
+
+export interface ProductRatingProps extends Omit<ComponentProps<"div">, "children"> {
+  rating?: number;
+  reviews?: number;
+}
+
+/** Stars and the number of reviews. Nothing for a new product that nobody has marked yet. */
+export function ProductRating({ rating, reviews, className, ...props }: ProductRatingProps) {
+  if (!rating) return null;
+
+  return (
+    <div className={twMerge("flex items-center gap-1.5 text-xs text-muted", className)} {...props}>
+      <Rating readOnly size="sm" value={rating} />
+      {reviews !== undefined && (
+        <span className="tabular-nums">
+          {reviews}
+          <span className="sr-only"> reviews</span>
+        </span>
+      )}
+    </div>
   );
 }
 

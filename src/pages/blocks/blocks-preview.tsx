@@ -119,6 +119,9 @@ import {
   CartTable,
   CartPromo,
   CartEmpty,
+  Checkout01,
+  Checkout02,
+  Checkout03,
   Catalog,
   CatalogFilters,
   CatalogTabs,
@@ -343,6 +346,13 @@ const mug = {
   ],
 };
 
+const marks = [
+  { rating: 4.8, reviews: 128 },
+  { rating: 4.6, reviews: 41 },
+  { rating: 4.9, reviews: 17 },
+  { rating: 4.3, reviews: 9 },
+];
+
 const catalog = [
   { title: "Clay mug", price: 24, kind: "Kitchen", image: "/blocks/mug-clay.svg", href: "#clay" },
   { title: "Table lamp", price: 68, kind: "Light", image: "/blocks/lamp.svg", href: "#lamp" },
@@ -386,6 +396,11 @@ const cart: CartItem[] = [
     href: "#lamp",
   },
 ];
+
+const order = async () => {
+  await wait();
+  return "1024";
+};
 
 /** Список корзины живёт в приложении, здесь вместо него состояние. */
 function useCart() {
@@ -886,16 +901,24 @@ export const blockPreviews: Record<string, ComponentType<PreviewProps>> = {
   "footer-large": () => <FooterLarge />,
   "product-card": () => (
     <Shelf>
-      {products.map((product) => (
-        <ProductCard key={product.title} {...product} onAdd={wait} />
+      {products.map((product, index) => (
+        <ProductCard key={product.title} {...product} {...marks[index]} onAdd={wait} />
       ))}
     </Shelf>
   ),
   "product-card-sale": () => (
     <Shelf>
-      <ProductCardSale {...products[0]!} price="$19" oldPrice="$24" label="−20%" onAdd={wait} />
+      <ProductCardSale
+        {...products[0]!}
+        {...marks[0]}
+        price="$19"
+        oldPrice="$24"
+        label="−20%"
+        onAdd={wait}
+      />
       <ProductCardSale
         {...products[1]!}
+        {...marks[1]}
         price="$48"
         oldPrice="$68"
         label="−30%"
@@ -903,16 +926,30 @@ export const blockPreviews: Record<string, ComponentType<PreviewProps>> = {
         defaultLiked
         onAdd={wait}
       />
-      <ProductCardSale {...products[2]!} price="$152" oldPrice="$190" label="−20%" onAdd={wait} />
-      <ProductCardSale {...products[3]!} price="$21" oldPrice="$42" label="−50%" onAdd={wait} />
+      <ProductCardSale
+        {...products[2]!}
+        {...marks[2]}
+        price="$152"
+        oldPrice="$190"
+        label="−20%"
+        onAdd={wait}
+      />
+      <ProductCardSale
+        {...products[3]!}
+        {...marks[3]}
+        price="$21"
+        oldPrice="$42"
+        label="−50%"
+        onAdd={wait}
+      />
     </Shelf>
   ),
   "product-card-options": () => <ProductCardOptions {...mug} onAdd={wait} />,
   "product-card-row": () => (
     <div className="grid w-full max-w-2xl gap-6">
-      <ProductCardRow {...products[0]!} text="350 ml, made by hand" onAdd={wait} />
-      <ProductCardRow {...products[1]!} text="Warm light, 60 cm" onAdd={wait} />
-      <ProductCardRow {...products[3]!} text="For dry flowers, 34 cm" onAdd={wait} />
+      <ProductCardRow {...products[0]!} {...marks[0]} text="350 ml, made by hand" onAdd={wait} />
+      <ProductCardRow {...products[1]!} {...marks[1]} text="Warm light, 60 cm" onAdd={wait} />
+      <ProductCardRow {...products[3]!} {...marks[3]} text="For dry flowers, 34 cm" onAdd={wait} />
     </div>
   ),
   "product-card-cover": () => (
@@ -932,6 +969,9 @@ export const blockPreviews: Record<string, ComponentType<PreviewProps>> = {
   "cart-table": CartTablePreview,
   "cart-promo": CartPromoPreview,
   "cart-empty": () => <CartEmpty shopHref="#shop" products={products} onAdd={wait} />,
+  "checkout-01": () => <Checkout01 items={cart} onOrder={order} shopHref="#shop" />,
+  "checkout-02": () => <Checkout02 items={cart} onOrder={order} shopHref="#shop" />,
+  "checkout-03": () => <Checkout03 items={cart} helpHref="#help" />,
   profile: () => <Profile person={person} numbers={numbers} writeHref="#write" />,
   "profile-cover": () => (
     <ProfileCover

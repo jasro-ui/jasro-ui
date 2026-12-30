@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Text } from "../typography";
-import { AddToCart, Counter, type Product, type ProductCardProps, ProductPicture } from "./product-card";
+import { AddToCart, Counter, type Product, type ProductCardProps, ProductPicture, ProductRating } from "./product-card";
 
 export interface ProductCardRowProps extends Product, Omit<ProductCardProps, "onAdd"> {
   text: string;
@@ -20,6 +20,8 @@ export function ProductCardRow({
   price,
   image,
   href,
+  rating,
+  reviews,
   max = 10,
   onAdd,
   className,
@@ -43,6 +45,7 @@ export function ProductCardRow({
           <Text size="sm" muted>
             {text}
           </Text>
+          <ProductRating rating={rating} reviews={reviews} className="mt-1" />
           <p className="mt-1 text-sm font-semibold tabular-nums">{price}</p>
         </div>
         <div className="col-span-full flex items-start gap-2 @lg:col-span-1">

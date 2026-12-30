@@ -878,6 +878,29 @@ export const getBlockGroups = (): { title: string; items: BlockItem[] }[] => [
           },
         ],
       },
+      {
+        id: "checkout",
+        title: m.block_checkout_title(),
+        description: m.block_checkout_description(),
+        words: m.block_checkout_words(),
+        variants: [
+          {
+            id: "checkout-01",
+            title: m.block_checkout_01_title(),
+            description: m.block_checkout_01_description(),
+          },
+          {
+            id: "checkout-02",
+            title: m.block_checkout_02_title(),
+            description: m.block_checkout_02_description(),
+          },
+          {
+            id: "checkout-03",
+            title: m.block_checkout_03_title(),
+            description: m.block_checkout_03_description(),
+          },
+        ],
+      },
     ],
   },
 ];
