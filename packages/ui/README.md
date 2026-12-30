@@ -7,6 +7,7 @@ npx jasro-ui init         # in an empty folder: a new project, in yours: setting
 npx jasro-ui add button   # copies the button's code into your project
 npx jasro-ui add login-01 # copies a block: a ready part of a page
 npx jasro-ui add          # lists all components and blocks
+npx jasro-ui@latest update  # brings new versions and keeps your changes
 ```
 
 ```tsx
@@ -18,6 +19,8 @@ import { Button } from "./components/ui/button";
 In an empty folder `init` creates a project with Vite, React, TypeScript and Tailwind CSS. In a Vite or Next.js project without Tailwind it offers to set it up. Nothing is created or installed without your yes, or `--yes`.
 
 `init` creates `jasro.json` (settings) and `jasro.css` (colors and radius), and imports the theme in the CSS file that loads Tailwind. `add` never replaces a file you already have unless you pass `--overwrite`.
+
+`update` compares three texts: the version you started from, your file and the new version. Your changes stay, new ones are added. Where both changed the same lines, both are left between conflict marks, like in git. It shows the list and asks before it writes anything. `update button` updates only the button and what it needs.
 
 React only for now. Requires Node 20 or newer, and Tailwind CSS 4.1 in an existing project.
 

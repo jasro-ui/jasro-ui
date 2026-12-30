@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -310,4 +311,119 @@ test("mcp init leaves a file it cannot read as it is, and names the clients it k
   assert.equal(read(dir, ".vscode/mcp.json"), text);
   assert.match(run(dir, "mcp", "init", "--client", "nope").out, /claude, cursor, vscode, codex/);
   assert.match(run(dir, "mcp", "init").out, /--client claude\|cursor/);
+});
+
+/** A small npm registry with earlier versions of the library: { "0.0.1": { "button.tsx": "text" } }. */
+const withNpm = async (published, body) => {
+  const tar = (name, text) => {
+    const header = Buffer.alloc(512);
+    header.write(name);
+    header.write(`${Buffer.byteLength(text).toString(8).padStart(11, "0")}\0`, 124);
+    return Buffer.concat([header, Buffer.from(text), Buffer.alloc((512 - (Buffer.byteLength(text) % 512)) % 512)]);
+  };
+  const server = createServer((req, res) => {
+    const version = /(\d+\.\d+\.\d+)\.tgz$/.exec(req.url)?.[1];
+    if (version) {
+      const parts = Object.entries(published[version]).map(([file, content]) =>
+        tar(`package/registry/react/${path.basename(file, ".tsx")}.json`, JSON.stringify({ files: [{ path: file, content }] })),
+      );
+      return res.end(gzipSync(Buffer.concat([...parts, Buffer.alloc(1024)])));
+    }
+    const dist = (v) => ({ dist: { tarball: `http://${req.headers.host}/${v}.tgz` } });
+    res.end(JSON.stringify({ versions: Object.fromEntries(Object.keys(published).map((v) => [v, dist(v)])) }));
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  const env = { ...process.env, npm_config_registry: `http://127.0.0.1:${server.address().port}/` };
+  const update = async (cwd, ...args) => {
+    const child = spawn(process.execPath, [CLI, "update", ...args, "--cwd", cwd], { env });
+    let out = "";
+    child.stdout.on("data", (part) => (out += part));
+    child.stderr.on("data", (part) => (out += part));
+    return { code: await new Promise((done) => child.on("close", done)), out };
+  };
+  try {
+    await body(update);
+  } finally {
+    server.close();
+  }
+};
+const latest = (name) => JSON.parse(readFileSync(path.join(REGISTRY, `react/${name}.json`), "utf8")).files[0].content;
+const BUTTON = "src/components/ui/button.tsx";
+/** A project with an old button. Without a version: added before versions were written down. */
+const oldProject = (text, version) => {
+  const dir = project();
+  run(dir, "init", "-y");
+  mkdirSync(path.join(dir, "src/components/ui"), { recursive: true });
+  writeFileSync(path.join(dir, BUTTON), text);
+  const config = JSON.parse(read(dir, "jasro.json"));
+  if (version) config.versions["button.tsx"] = version;
+  writeFileSync(path.join(dir, "jasro.json"), JSON.stringify(config));
+  return dir;
+};
+const NEW = latest("button");
+const FIRST = 'import type { ComponentProps } from "react";\n';
+/** The button before our change: another first line. */
+const OLD = NEW.replace(FIRST, 'import { type ComponentProps } from "react";\n');
+
+test("update takes a new version, keeps the user's changes and writes only after a yes", async () => {
+  assert.notEqual(OLD, NEW);
+  const mine = (text) => `${text}\nexport const mine = 1;\n`;
+  await withNpm({ "0.0.1": { "button.tsx": OLD } }, async (update) => {
+    for (const version of ["0.0.1", undefined]) {
+      const dir = oldProject(mine(OLD).replaceAll("\n", "\r\n"), version);
+      const plan = await update(dir);
+      assert.match(plan.out, /button\.tsx: updated, your changes are kept[^]*Nothing was changed/);
+      assert.equal(read(dir, BUTTON), mine(OLD).replaceAll("\n", "\r\n"));
+
+      assert.equal((await update(dir, "-y")).code, 0);
+      assert.equal(read(dir, BUTTON), mine(NEW).replaceAll("\n", "\r\n"));
+      assert.match((await update(dir, "-y")).out, /up to date[^]*your changes in 1 file are kept/);
+    }
+  });
+});
+
+test("update marks a conflict like git, and does not touch it again until it is resolved", async () => {
+  const mine = OLD.replace(/^.*\n/, "// mine\n");
+  await withNpm({ "0.0.1": { "button.tsx": OLD } }, async (update) => {
+    const dir = oldProject(mine, "0.0.1");
+    assert.match((await update(dir, "button", "-y")).out, /1 place to look at[^]*choose between/);
+    const marked = read(dir, BUTTON);
+    assert.ok(marked.startsWith(`<<<<<<< yours\n// mine\n=======\n${FIRST}>>>>>>> jasro `), marked.slice(0, 200));
+    assert.match((await update(dir, "-y")).out, /resolve them first/);
+    writeFileSync(path.join(dir, BUTTON), mine);
+    assert.match((await update(dir, "-y")).out, /up to date/);
+    assert.equal(read(dir, BUTTON), mine);
+  });
+});
+
+test("update leaves files that are not from Jasro, and explains what is wrong", async () => {
+  await withNpm({ "0.0.1": { "button.tsx": OLD } }, async (update) => {
+    const dir = oldProject("export const Button = () => null;\n");
+    assert.match((await update(dir, "-y")).out, /does not look like a file from Jasro/);
+    assert.equal(read(dir, BUTTON), "export const Button = () => null;\n");
+    assert.match((await update(dir, "card")).out, /"card" is not in this project/);
+    const config = JSON.parse(read(dir, "jasro.json"));
+    writeFileSync(path.join(dir, "jasro.json"), JSON.stringify({ ...config, versions: { "button.tsx": "99.0.0" } }));
+    assert.match((await update(dir)).out, /components from 99\.0\.0[^]*jasro-ui@latest update/);
+  });
+});
+
+test("add and init write down the version, update adds what a new version needs", async () => {
+  const dir = project();
+  run(dir, "init", "-y");
+  run(dir, "add", "login-01");
+  const { versions } = JSON.parse(read(dir, "jasro.json"));
+  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  for (const key of ["theme.css", "button.tsx", "blocks/login-01.tsx"]) assert.equal(versions[key], version);
+
+  const block = "src/components/ui/blocks/login-01.tsx";
+  const old = `// old\n${read(dir, block)}`;
+  writeFileSync(path.join(dir, block), old);
+  rmSync(path.join(dir, BUTTON));
+  writeFileSync(path.join(dir, "jasro.json"), JSON.stringify({ ...JSON.parse(read(dir, "jasro.json")), versions: { ...versions, "blocks/login-01.tsx": "0.0.1" } }));
+  await withNpm({ "0.0.1": { "blocks/login-01.tsx": old } }, async (update) => {
+    assert.match((await update(dir, "login-01", "-y")).out, /login-01\.tsx: updated\n[^]*button\.tsx: new, the others need it/);
+    assert.equal(read(dir, block), latest("login-01"));
+    assert.equal(read(dir, BUTTON), NEW);
+  });
 });

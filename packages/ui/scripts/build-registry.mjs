@@ -80,3 +80,6 @@ function build(platform) {
 }
 
 for (const platform of readdirSync(path.join(root, "components"))) build(platform);
+// "update" compares the user's theme with the one of the version it came from.
+const { THEME } = await import("../dist/theme.js");
+writeFileSync(path.join(root, "registry", "theme.css"), THEME);

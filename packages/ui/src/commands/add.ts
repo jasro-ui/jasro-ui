@@ -2,18 +2,17 @@ import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { readConfig, resolveInside } from "../config.ts";
+import { BUILTIN_REGISTRY, readConfig, resolveInside, writeConfig } from "../config.ts";
 import { log } from "../log.ts";
-import { installedPackages, installPackages } from "../project.ts";
+import { installedPackages, installPackages, missingPackages } from "../project.ts";
 import { listItems, resolveItems } from "../registry.ts";
+import { VERSION } from "../version.ts";
 
 interface AddOptions {
   cwd: string;
   names: string[];
   overwrite: boolean;
 }
-
-const packageName = (spec: string) => spec.replace(/(?!^)@.*$/, "");
 
 export async function add({ cwd, names, overwrite }: AddOptions): Promise<void> {
   const config = await readConfig(cwd);
@@ -36,10 +35,11 @@ export async function add({ cwd, names, overwrite }: AddOptions): Promise<void> 
   const installed = await installedPackages(cwd);
   const root = resolveInside(cwd, config.components);
   const files = items.flatMap((item) =>
-    item.files.map((file) => ({ target: resolveInside(root, file.path), content: file.content })),
+    item.files.map((file) => ({ key: file.path, target: resolveInside(root, file.path), content: file.content })),
   );
 
-  for (const { target, content } of files) {
+  const versions = { ...config.versions };
+  for (const { key, target, content } of files) {
     const shown = path.relative(cwd, target).split(path.sep).join("/");
     if (existsSync(target) && !overwrite) {
       log.skip(`${shown} already exists, left as is (--overwrite to replace)`);
@@ -47,11 +47,12 @@ export async function add({ cwd, names, overwrite }: AddOptions): Promise<void> 
     }
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, content);
+    versions[key] = VERSION;
     log.done(shown);
   }
 
-  const missing = [...new Set(items.flatMap((item) => item.dependencies))].filter(
-    (spec) => !installed.has(packageName(spec)),
-  );
+  if (config.registry === BUILTIN_REGISTRY) await writeConfig(cwd, { ...config, versions });
+
+  const missing = missingPackages(items, installed);
   if (missing.length > 0) installPackages(cwd, missing);
 }

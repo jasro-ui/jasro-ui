@@ -3,13 +3,15 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 
-import { BUILTIN_REGISTRY, CONFIG_FILE, resolveInside, type Config } from "../config.ts";
+import { BUILTIN_REGISTRY, CONFIG_FILE, readConfig, resolveInside, writeConfig, type Config } from "../config.ts";
 import { confirm } from "../confirm.ts";
 import { CliError, log } from "../log.ts";
 import { createProject, isEmptyFolder } from "../new-project.ts";
 import { findTailwindCss, installedPackages, installPackages, packageManager, TAILWIND_IMPORT } from "../project.ts";
+import { THEME_FILE } from "../published.ts";
 import { applyTailwind, planTailwind } from "../tailwind.ts";
 import { THEME } from "../theme.ts";
+import { VERSION } from "../version.ts";
 import { add } from "./add.ts";
 
 interface InitOptions {
@@ -88,17 +90,21 @@ async function connect({ cwd, yes, force, registry }: InitOptions): Promise<void
     registry: registry ?? BUILTIN_REGISTRY,
   };
 
+  // With --force the components stay, so what is known about them stays too.
+  const versions = existsSync(path.join(cwd, CONFIG_FILE)) ? await readConfig(cwd).then((old) => ({ ...old.versions }), () => ({})) : {};
+
   await mkdir(componentsDir, { recursive: true });
   if (existsSync(themeFile) && !force) {
     log.skip(`${config.theme} already exists, left as is`);
   } else {
     await mkdir(path.dirname(themeFile), { recursive: true });
     await writeFile(themeFile, THEME);
+    if (config.registry === BUILTIN_REGISTRY) Object.assign(versions, { [THEME_FILE]: VERSION });
     log.done(`Theme: ${config.theme}`);
   }
   await importTheme(cwd, themeFile);
   // Written last, so a failed init can simply be run again.
-  await writeFile(path.join(cwd, CONFIG_FILE), `${JSON.stringify(config, null, 2)}\n`);
+  await writeConfig(cwd, { ...config, versions });
   log.done(`Settings: ${CONFIG_FILE}`);
 }
 

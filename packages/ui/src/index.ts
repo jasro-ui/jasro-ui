@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
@@ -7,7 +6,9 @@ import { add } from "./commands/add.ts";
 import { init } from "./commands/init.ts";
 import { mcp } from "./commands/mcp.ts";
 import { mcpInit } from "./commands/mcp-init.ts";
+import { update } from "./commands/update.ts";
 import { CliError, log } from "./log.ts";
+import { VERSION } from "./version.ts";
 
 const HELP = `jasro - UI components you copy into your project and own
 
@@ -15,6 +16,8 @@ Usage
   npx jasro-ui init                 set up jasro, in an empty folder create a new project
   npx jasro-ui add <name...>        copy components and blocks into this project
   npx jasro-ui add                  list available components and blocks
+  npx jasro-ui@latest update        bring new versions here and keep your changes
+  npx jasro-ui@latest update <name...>
   npx jasro-ui mcp init             connect Claude Code, Cursor, VS Code or Codex to jasro
   npx jasro-ui mcp                  the server itself, AI tools start it on their own
 
@@ -47,10 +50,8 @@ async function main(): Promise<void> {
   const [command, ...names] = positionals;
   const cwd = path.resolve(values.cwd);
 
-  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-
   if (values.version) {
-    console.log(version);
+    console.log(VERSION);
   } else if (values.help || !command) {
     console.log(HELP);
   } else if (command === "init") {
@@ -63,10 +64,12 @@ async function main(): Promise<void> {
     });
   } else if (command === "add") {
     await add({ cwd, names, overwrite: values.overwrite });
+  } else if (command === "update") {
+    await update({ cwd, names, yes: values.yes });
   } else if (command === "mcp" && names[0] === "init") {
     await mcpInit({ cwd, client: values.client });
   } else if (command === "mcp" && names.length === 0) {
-    await mcp({ cwd, version });
+    await mcp({ cwd, version: VERSION });
   } else {
     throw new CliError(`Unknown command "${command}". Run: npx jasro-ui --help`);
   }

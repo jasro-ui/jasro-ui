@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { CliError } from "./log.ts";
@@ -16,6 +16,8 @@ export interface Config {
   theme: string;
   /** "builtin", an https URL or a local folder. */
   registry: string;
+  /** The Jasro version every file came from. "update" needs it to tell the user's changes from ours. */
+  versions?: Record<string, string>;
 }
 
 /** Resolves a path and refuses anything that would land outside of root. */
@@ -42,5 +44,14 @@ export async function readConfig(cwd: string): Promise<Config> {
     if (typeof raw?.[key] !== "string" || !raw[key]) throw new CliError(`${CONFIG_FILE}: "${key}" is missing`);
   }
   if (raw.platform !== "react") throw new CliError(`${CONFIG_FILE}: platform "${raw.platform}" is not supported yet`);
-  return raw as Config;
+  const { versions, ...config } = raw as Config;
+  const valid = Object.entries(versions ?? {}).filter(([, version]) => /^\d+\.\d+\.\d+$/.test(version));
+  return valid.length > 0 ? { ...config, versions: Object.fromEntries(valid) } : config;
+}
+
+export async function writeConfig(cwd: string, config: Config): Promise<void> {
+  // Sorted, so that git shows only what really changed.
+  const versions = Object.entries(config.versions ?? {}).sort(([a], [b]) => (a < b ? -1 : 1));
+  const text = JSON.stringify({ ...config, versions: versions.length > 0 ? Object.fromEntries(versions) : undefined }, null, 2);
+  await writeFile(path.join(cwd, CONFIG_FILE), `${text}\n`);
 }

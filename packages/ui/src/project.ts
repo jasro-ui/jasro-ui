@@ -42,6 +42,13 @@ export async function findTailwindCss(dir: string): Promise<string | undefined> 
   return undefined;
 }
 
+const packageName = (spec: string) => spec.replace(/(?!^)@.*$/, "");
+
+/** npm packages that the components need and the project does not have. */
+export function missingPackages(items: { dependencies: string[] }[], installed: Set<string>): string[] {
+  return [...new Set(items.flatMap((item) => item.dependencies))].filter((spec) => !installed.has(packageName(spec)));
+}
+
 /** The lock file tells which one the project uses. In a new project it is the one that runs this command. */
 export function packageManager(cwd: string): string {
   const has = (file: string) => existsSync(path.join(cwd, file));
