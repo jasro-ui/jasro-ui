@@ -15,7 +15,9 @@ export const TAILWIND_IMPORT = /^[ \t]*@import\s+["']tailwindcss["'][^;]*;/m;
 
 export async function installedPackages(cwd: string): Promise<Set<string>> {
   const file = path.join(cwd, "package.json");
-  if (!existsSync(file)) throw new CliError(`No package.json in ${cwd}. Run this inside your project folder.`);
+  if (!existsSync(file)) {
+    throw new CliError(`No package.json in ${cwd}. Run this inside your project folder, or init in an empty one.`);
+  }
   let pkg: PackageJson;
   try {
     pkg = JSON.parse(await readFile(file, "utf8"));
@@ -40,10 +42,20 @@ export async function findTailwindCss(dir: string): Promise<string | undefined> 
   return undefined;
 }
 
-export function installPackages(cwd: string, packages: string[]): void {
+/** The lock file tells which one the project uses. In a new project it is the one that runs this command. */
+export function packageManager(cwd: string): string {
   const has = (file: string) => existsSync(path.join(cwd, file));
-  const manager = has("pnpm-lock.yaml") ? "pnpm" : has("yarn.lock") ? "yarn" : has("bun.lock") || has("bun.lockb") ? "bun" : "npm";
-  const args = [manager === "npm" ? "install" : "add", ...packages];
+  if (has("pnpm-lock.yaml")) return "pnpm";
+  if (has("yarn.lock")) return "yarn";
+  if (has("bun.lock") || has("bun.lockb")) return "bun";
+  if (has("package-lock.json")) return "npm";
+  return /^(pnpm|yarn|bun)\//.exec(process.env.npm_config_user_agent ?? "")?.[1] ?? "npm";
+}
+
+/** Without names it installs everything listed in package.json. */
+export function installPackages(cwd: string, packages: string[] = []): void {
+  const manager = packageManager(cwd);
+  const args = [manager === "npm" || packages.length === 0 ? "install" : "add", ...packages];
   // On Windows npm is a .cmd file, which only starts through a shell.
   const windows = process.platform === "win32";
   const result = windows

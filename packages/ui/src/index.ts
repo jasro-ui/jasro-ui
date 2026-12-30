@@ -12,7 +12,7 @@ import { CliError, log } from "./log.ts";
 const HELP = `jasro - UI components you copy into your project and own
 
 Usage
-  npx jasro-ui init                 set up jasro in this project
+  npx jasro-ui init                 set up jasro, in an empty folder create a new project
   npx jasro-ui add <name...>        copy components and blocks into this project
   npx jasro-ui add                  list available components and blocks
   npx jasro-ui mcp init             connect Claude Code, Cursor, VS Code or Codex to jasro
@@ -21,6 +21,7 @@ Usage
 Options
   -y, --yes          accept defaults, ask nothing
   -f, --force        init: replace an existing jasro.json and theme
+      --connect-only init: create no project and install nothing
       --overwrite    add: replace component files that already exist
       --registry     init: folder or https URL to load components from
       --client       mcp init: claude, cursor, vscode or codex
@@ -35,6 +36,7 @@ async function main(): Promise<void> {
       yes: { type: "boolean", short: "y", default: false },
       force: { type: "boolean", short: "f", default: false },
       overwrite: { type: "boolean", default: false },
+      "connect-only": { type: "boolean", default: false },
       registry: { type: "string" },
       client: { type: "string" },
       cwd: { type: "string", default: "." },
@@ -52,7 +54,13 @@ async function main(): Promise<void> {
   } else if (values.help || !command) {
     console.log(HELP);
   } else if (command === "init") {
-    await init({ cwd, yes: values.yes, force: values.force, registry: values.registry });
+    await init({
+      cwd,
+      yes: values.yes,
+      force: values.force,
+      connectOnly: values["connect-only"],
+      registry: values.registry,
+    });
   } else if (command === "add") {
     await add({ cwd, names, overwrite: values.overwrite });
   } else if (command === "mcp" && names[0] === "init") {

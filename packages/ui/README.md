@@ -3,7 +3,7 @@
 Light, simple UI components that you copy into your project and own.
 
 ```bash
-npx jasro-ui init         # settings, theme, components folder
+npx jasro-ui init         # in an empty folder: a new project, in yours: settings and theme
 npx jasro-ui add button   # copies the button's code into your project
 npx jasro-ui add login-01 # copies a block: a ready part of a page
 npx jasro-ui add          # lists all components and blocks
@@ -15,9 +15,11 @@ import { Button } from "./components/ui/button";
 <Button variant="outline" size="lg">Save</Button>
 ```
 
+In an empty folder `init` creates a project with Vite, React, TypeScript and Tailwind CSS. In a Vite or Next.js project without Tailwind it offers to set it up. Nothing is created or installed without your yes, or `--yes`.
+
 `init` creates `jasro.json` (settings) and `jasro.css` (colors and radius), and imports the theme in the CSS file that loads Tailwind. `add` never replaces a file you already have unless you pass `--overwrite`.
 
-React only for now. Requires Tailwind CSS 4.1 and Node 20 or newer.
+React only for now. Requires Node 20 or newer, and Tailwind CSS 4.1 in an existing project.
 
 Components are styled with Tailwind classes. Classes you pass win over the built-in ones: `<Button className="h-12 rounded-full">`.
 

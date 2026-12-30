@@ -47,6 +47,85 @@ test("init refuses a second run, a missing package.json and a project without Re
   assert.match(run(project({ dependencies: { react: "^19" } }), "init", "-y").out, /Tailwind CSS not found/);
 });
 
+/** A fake npm that only writes down what it was asked for, so the tests need no network. */
+const withFakeNpm = (dir, ...args) => {
+  const bin = mkdtempSync(path.join(tmpdir(), "jasro-bin-"));
+  writeFileSync(path.join(bin, "npm"), '#!/bin/sh\necho "npm $@"\n', { mode: 0o755 });
+  writeFileSync(path.join(bin, "npm.cmd"), "@echo npm %*\r\n");
+  const env = { ...process.env, npm_config_user_agent: "npm/10" };
+  // On Windows the variable is called Path.
+  const key = Object.keys(env).find((name) => name.toUpperCase() === "PATH") ?? "PATH";
+  env[key] = bin + path.delimiter + env[key];
+  const r = spawnSync(process.execPath, [CLI, ...args, "--cwd", dir], { encoding: "utf8", env });
+  return { code: r.status, out: r.stdout + r.stderr };
+};
+
+test("init creates a project in an empty folder and keeps what is there", () => {
+  const dir = path.join(mkdtempSync(path.join(tmpdir(), "jasro-")), "Мой Shop 2");
+  mkdirSync(dir);
+  writeFileSync(path.join(dir, "README.md"), "mine");
+  assert.match(run(dir, "init").out, /Nothing was created/);
+  assert.ok(!existsSync(path.join(dir, "package.json")));
+
+  const r = withFakeNpm(dir, "init", "-y");
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /npm install\s[^]*npm run dev/);
+  assert.equal(JSON.parse(read(dir, "package.json")).name, "shop-2");
+  assert.equal(read(dir, "README.md"), "mine");
+  assert.match(read(dir, "src/index.css"), /^@import "tailwindcss";\n@import "\.\/styles\/jasro\.css";/);
+  assert.ok(existsSync(path.join(dir, "src/components/ui/button.tsx")));
+});
+
+test("init adds Tailwind to a Vite project", () => {
+  const dir = project({ dependencies: { react: "^19" } });
+  writeFileSync(path.join(dir, "src/index.css"), "body {}\n");
+  const config = `import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  worker: { format: 'es' },
+  plugins: [
+    react({
+      babel: {
+        plugins: ['x'],
+      },
+    }),
+  ],
+})
+`;
+  writeFileSync(path.join(dir, "vite.config.ts"), config);
+  assert.match(run(dir, "init").out, /Tailwind CSS not found/);
+  assert.match(run(dir, "init", "-y", "--connect-only").out, /Tailwind CSS not found/);
+  assert.equal(read(dir, "vite.config.ts"), config);
+
+  const r = withFakeNpm(dir, "init", "-y");
+  assert.match(r.out, /npm install tailwindcss @tailwindcss\/vite/);
+  assert.equal(
+    read(dir, "vite.config.ts"),
+    `import tailwindcss from '@tailwindcss/vite'\n${config.replace("plugins: [\n", "plugins: [\n    tailwindcss(),\n")}`,
+  );
+  assert.equal(read(dir, "src/index.css"), '@import "tailwindcss";\n@import "./styles/jasro.css";\n\nbody {}\n');
+});
+
+test("init adds Tailwind to a Next.js project and leaves its PostCSS config alone", () => {
+  const next = () => {
+    const dir = project({ dependencies: { react: "^19", next: "^16" } });
+    mkdirSync(path.join(dir, "src/app"));
+    writeFileSync(path.join(dir, "src/index.css"), "");
+    writeFileSync(path.join(dir, "src/app/globals.css"), "body {}\n");
+    return dir;
+  };
+  const dir = next();
+  assert.match(withFakeNpm(dir, "init", "-y").out, /npm install tailwindcss @tailwindcss\/postcss/);
+  assert.match(read(dir, "postcss.config.mjs"), /@tailwindcss\/postcss/);
+  assert.match(read(dir, "src/app/globals.css"), /^@import "tailwindcss";\n@import "\.\.\/styles\/jasro\.css";/);
+
+  const own = next();
+  writeFileSync(path.join(own, "postcss.config.js"), "mine");
+  assert.match(withFakeNpm(own, "init", "-y").out, /Tailwind CSS not found/);
+  assert.equal(read(own, "src/app/globals.css"), "body {}\n");
+});
+
 test("init says what to do when no CSS file loads Tailwind 4", () => {
   const dir = project();
   writeFileSync(path.join(dir, "src/index.css"), "@tailwind base;\n");
