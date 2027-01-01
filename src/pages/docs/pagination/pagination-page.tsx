@@ -48,7 +48,7 @@ export function PaginationPage() {
 
       sections={sections}
       props={props}
-      prev={{ title: "Number Input", to: "/docs/components/number-input" }}
+      prev={{ title: "Odometer", to: "/docs/components/odometer" }}
       next={{ title: "Popover", to: "/docs/components/popover" }}
     />
   );

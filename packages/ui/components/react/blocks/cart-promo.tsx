@@ -6,6 +6,7 @@ import { Button, buttonClass } from "../button";
 import { Card } from "../card";
 import { Input } from "../input";
 import { Label } from "../label";
+import { Odometer } from "../odometer";
 import { Progress } from "../progress";
 import { Heading, Text } from "../typography";
 import { CartList, type CartProps, sumOf } from "./cart";
@@ -85,7 +86,7 @@ export function CartPromo({
           <Row title="Delivery" value={left > 0 ? "After the address" : "Free"} />
           <div className="flex justify-between gap-4 border-t border-line pt-3 text-base font-semibold">
             <dt>Total</dt>
-            <dd className="tabular-nums">{formatPrice(sum * (1 - discount))}</dd>
+            <dd className="tabular-nums"><Odometer value={formatPrice(sum * (1 - discount))} /></dd>
           </div>
         </dl>
         {items.length > 0 && (
@@ -105,7 +106,9 @@ function Row({ title, value }: { title: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
       <dt className="text-muted">{title}</dt>
-      <dd className="tabular-nums">{value}</dd>
+      <dd>
+        <Odometer value={value} />
+      </dd>
     </div>
   );
 }

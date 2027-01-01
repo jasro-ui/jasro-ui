@@ -24,6 +24,7 @@
   "label": "Caption for a field",
   "menubar": "Row of menus, as in desktop programs",
   "number-input": "Number with a minus and a plus",
+  "odometer": "Number whose digits roll when it changes",
   "pagination": "Moving between pages of a list",
   "popover": "Panel next to a button",
   "progress": "How much is done",

@@ -24,6 +24,7 @@ import { Button } from "../button";
 import { Card } from "../card";
 import { Checkbox } from "../checkbox";
 import { Input } from "../input";
+import { Odometer } from "../odometer";
 import { Progress } from "../progress";
 import { Tab, Tabs, TabsList } from "../tabs";
 import { Heading } from "../typography";
@@ -102,7 +103,7 @@ export function Board03({
               {heading}
             </Heading>
             <span className="shrink-0 text-sm text-muted tabular-nums">
-              {done} of {items.length}
+              <Odometer value={done} /> of <Odometer value={items.length} />
             </span>
           </div>
           <Progress

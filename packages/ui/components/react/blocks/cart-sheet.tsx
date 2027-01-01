@@ -1,4 +1,5 @@
 import { Button } from "../button";
+import { Odometer } from "../odometer";
 import { Sheet, SheetContent, SheetFooter, SheetTitle, SheetTrigger } from "../sheet";
 import { CartList, type CartProps, CartTotal } from "./cart";
 
@@ -26,7 +27,7 @@ export function CartSheet({
         render={<Button variant="outline" className={className} />}
       >
         Cart
-        <span className="text-muted tabular-nums">{count}</span>
+        <Odometer value={count} className="text-muted" />
       </SheetTrigger>
       <SheetContent className="gap-4">
         <SheetTitle>Cart</SheetTitle>

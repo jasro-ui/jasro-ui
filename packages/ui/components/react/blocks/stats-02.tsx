@@ -4,6 +4,7 @@ import { type ComponentProps, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Badge } from "../badge";
 import { Card } from "../card";
+import { Odometer } from "../odometer";
 import { Tab, Tabs, TabsList } from "../tabs";
 import { Heading } from "../typography";
 
@@ -42,12 +43,15 @@ const example: Stats02Period[] = [
 export interface Stats02Props extends Omit<ComponentProps<"div">, "children"> {
   heading?: string;
   periods?: Stats02Period[];
+  /** With false the numbers and the tabs change at once. */
+  animated?: boolean;
 }
 
 /** Numbers in one row for a day, a week or a month, next to the ones before. */
 export function Stats02({
   heading = "Sales",
   periods = example,
+  animated = true,
   className,
   ...props
 }: Stats02Props) {
@@ -59,7 +63,7 @@ export function Stats02({
       <Card className="p-0">
         <header className="flex items-center justify-between gap-3 border-b border-line p-4 @xl:px-5">
           <Heading size={4}>{heading}</Heading>
-          <Tabs value={period} onValueChange={setPeriod}>
+          <Tabs animated={animated} value={period} onValueChange={setPeriod}>
             <TabsList aria-label="Period">
               {periods.map(({ name }) => (
                 <Tab key={name} value={name}>
@@ -74,7 +78,11 @@ export function Stats02({
             <div key={title} className="grid gap-1 p-4 @xl:p-5">
               <dt className="text-sm text-muted">{title}</dt>
               <dd className="flex items-center justify-between gap-2">
-                <span className="text-3xl/9 font-semibold tracking-tight">{value}</span>
+                <Odometer
+                  value={value}
+                  animated={animated}
+                  className="text-3xl/9 font-semibold tracking-tight"
+                />
                 <Badge variant={change < 0 ? "danger" : "soft"}>
                   {change < 0 ? "−" : "+"}
                   {Math.abs(change)}%

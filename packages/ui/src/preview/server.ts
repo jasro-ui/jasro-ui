@@ -35,9 +35,12 @@ export async function findStories(cwd: string): Promise<Story[]> {
   const lists = await Promise.all([components, blocks].map((folder) => listFiles(folder, /\.[jt]sx$/).catch(() => [])));
   // One folder can be inside the other.
   const all = [...new Set(lists.flat())];
+  // Parts of a block lie in a folder with its name. They do not work without it.
+  const names = new Set(all.map((file) => file.replace(/\.\w+$/, "")));
+  const isPart = (file: string) => names.has(path.dirname(file));
   const examples = new Set(all.filter((file) => /\.preview\.\w+$/.test(file)));
   return all
-    .filter((file) => !examples.has(file))
+    .filter((file) => !examples.has(file) && !isPart(file))
     .map((file) => ({
       name: path.basename(file).replace(/\.\w+$/, ""),
       file: [...examples].find((example) => example.replace(/\.preview\.\w+$/, "") === file.replace(/\.\w+$/, "")) ?? file,

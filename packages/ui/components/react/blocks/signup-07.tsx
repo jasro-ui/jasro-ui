@@ -2,7 +2,7 @@
 
 import SiApple from "@icons-pack/react-simple-icons/icons/SiApple";
 import SiGoogle from "@icons-pack/react-simple-icons/icons/SiGoogle";
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { type ComponentProps, useId, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Alert } from "../alert";
 import { Button } from "../button";
@@ -11,7 +11,10 @@ import { Input } from "../input";
 import { Label } from "../label";
 import { Separator } from "../separator";
 import { Heading, Text, TextLink } from "../typography";
-
+import { Arrow } from "./signup-07/arrow";
+import { LetterSent } from "./signup-07/letter-sent";
+import { Mark } from "./signup-07/mark";
+import { Service } from "./signup-07/service";
 
 export interface Signup07Props extends Omit<ComponentProps<"div">, "children"> {
   /** Send a letter with a link to this email. Throw an Error to show its text above the field. */
@@ -59,18 +62,7 @@ export function Signup07({
   if (sent) {
     return (
       <div className={root} {...props}>
-        <div role="status" className="grid grid-cols-1 justify-items-center gap-1 text-center">
-          <Mark path="M1.75 6.5 8 2l6.25 4.5v6a1 1 0 0 1-1 1H2.75a1 1 0 0 1-1-1z M2 6.75l6 4 6-4" />
-          <Heading>Check your email</Heading>
-          <Text size="sm" muted>
-            We sent a link to{" "}
-            <span className="inline-block max-w-full font-medium wrap-anywhere text-fg">{email}</span>
-            . Open it to finish.
-          </Text>
-        </div>
-        <Button variant="ghost" size="sm" onClick={() => setSent(false)} className="justify-self-center">
-          Use another email
-        </Button>
+        <LetterSent email={email} onBack={() => setSent(false)} />
       </div>
     );
   }
@@ -132,60 +124,5 @@ export function Signup07({
       )}
 
     </div>
-  );
-}
-
-/** Two buttons share one line. A button alone takes the whole of it. */
-function Service({
-  title,
-  icon,
-  onClick,
-}: {
-  title: string;
-  icon: ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <Button variant="outline" size="lg" onClick={onClick} className="flex-1">
-      {icon}
-      {title}
-    </Button>
-  );
-}
-
-function Mark({ path }: { path: string }) {
-  return (
-    <span className="mb-3 grid size-11 place-items-center rounded-(--jasro-radius-lg) border border-line bg-soft">
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className="size-5"
-      >
-        <path d={path} />
-      </svg>
-    </span>
-  );
-}
-
-/** The arrow moves a little when the mouse is over the button. */
-function Arrow() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="transition-transform duration-(--jasro-speed-fast) group-hover:translate-x-0.5 motion-reduce:transition-none"
-    >
-      <path d="M3 8h10 M9 4l4 4-4 4" />
-    </svg>
   );
 }

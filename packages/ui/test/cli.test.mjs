@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -37,6 +37,7 @@ test("init writes settings and theme, and imports the theme once", () => {
   const dir = project();
   assert.equal(run(dir, "init", "-y").code, 0);
   assert.equal(JSON.parse(read(dir, "jasro.json")).components, "src/components/ui");
+  assert.equal(JSON.parse(read(dir, "jasro.json")).blocks, "src/components/ui/blocks");
   assert.match(read(dir, "src/styles/jasro.css"), /--jasro-primary/);
   assert.equal(run(dir, "init", "-y", "--force").code, 0);
   assert.equal(read(dir, "src/index.css"), '@import "tailwindcss";\n@import "./styles/jasro.css";\nbody {}\n');
@@ -249,6 +250,10 @@ test("blocks go to their own folder with imports that work, and update finds the
   }
   run(dir, "init", "--force", "-y");
   assert.equal(JSON.parse(read(dir, "jasro.json")).blocks, "src/blocks");
+  // The usual folder is not a choice: it follows the folder of components.
+  writeFileSync(path.join(dir, "jasro.json"), JSON.stringify({ ...config, components: "src/ui", blocks: "src/ui/blocks" }));
+  run(dir, "init", "--force", "-y");
+  assert.equal(JSON.parse(read(dir, "jasro.json")).blocks, "src/components/ui/blocks");
 
   setBlocks(dir, "src/components/ui");
   assert.match(run(dir, "add", "login-03").out, /must be different folders/);
@@ -256,6 +261,23 @@ test("blocks go to their own folder with imports that work, and update finds the
   assert.match(run(dir, "add", "login-03").out, /must be inside/);
   setBlocks(dir, 5);
   assert.match(run(dir, "add", "login-03").out, /"blocks" must be a folder/);
+});
+
+test("a big block comes with its parts in a folder", () => {
+  for (const [blocks, way] of Object.entries({ "src/components/ui/blocks": "../../", "src/blocks": "../../components/ui/" })) {
+    const dir = project();
+    run(dir, "init", "-y");
+    writeFileSync(path.join(dir, "jasro.json"), JSON.stringify({ ...JSON.parse(read(dir, "jasro.json")), blocks }));
+    assert.equal(run(dir, "add", "sidebar-01").code, 0);
+    assert.ok(read(dir, `${blocks}/sidebar-01/user-menu.tsx`).includes(`from "${way}avatar"`));
+    // Every import leads to a file that is there: to a component, to the block and to its parts.
+    for (const file of ["sidebar-01.tsx", ...readdirSync(path.join(dir, blocks, "sidebar-01")).map((name) => `sidebar-01/${name}`)]) {
+      for (const [, name] of read(dir, `${blocks}/${file}`).matchAll(/from "(\.[^"]+)"/g)) {
+        const target = path.join(dir, blocks, path.dirname(file), name);
+        assert.ok(existsSync(`${target}.tsx`) || existsSync(`${target}.ts`), `${blocks}/${file}: ${name}`);
+      }
+    }
+  }
 });
 
 /** Sends messages to the MCP server and returns its answers by id. */
@@ -498,7 +520,7 @@ test("doctor finds nothing wrong in the library itself", () => {
   withFakeNpm(dir, "add", ...names);
   const r = run(dir, "doctor");
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /1\d\d files checked, no problems/);
+  assert.match(r.out, /\d{3,} files checked, no problems/);
 });
 
 test("doctor only reports until it is asked to fix", () => {

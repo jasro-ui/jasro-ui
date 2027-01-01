@@ -53,7 +53,7 @@ export async function update({ cwd, names, yes }: UpdateOptions): Promise<void> 
   const left = [...library.keys()].flatMap((key) => places.leftBehind(key) ?? []);
   if (left.length > 0) {
     const folder = (dir: string) => path.relative(cwd, dir).split(path.sep).join("/");
-    log.skip(`${files(left.length)} still in ${folder(path.dirname(left[0] ?? ""))}. Move to ${folder(places.blocks)} and fix the imports to get updates:\n  ${left.map((file) => path.basename(file)).join("\n  ")}`);
+    log.skip(`${files(left.length)} still in ${folder(path.dirname(left[0] ?? ""))}. Move to ${folder(places.blocks)} and fix the imports to get updates:\n  ${left.map((file) => path.relative(path.join(places.components, "blocks"), file).split(path.sep).join("/")).join("\n  ")}`);
   }
   for (const item of items) {
     if (names.includes(item.name) && !item.files.some((file) => existsSync(targetOf(file.path)))) {

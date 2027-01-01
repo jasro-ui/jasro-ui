@@ -3,12 +3,9 @@
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Avatar } from "../avatar";
-import { Input } from "../input";
 import {
   Sidebar,
-  SidebarContent,
   SidebarFooter,
-  SidebarGroup,
   SidebarHeader,
   SidebarItem,
   SidebarLayout,
@@ -16,13 +13,9 @@ import {
   SidebarTrigger,
 } from "../sidebar";
 import { Heading } from "../typography";
-
-// An example: put your own chats here.
-const history = [
-  { title: "Today", chats: ["Plan for the spring sale", "Letter to a supplier"] },
-  { title: "Yesterday", chats: ["Ideas for the home page", "Why is the search slow", "Names for a lamp"] },
-  { title: "Last week", chats: ["Recipe for a team lunch", "Return rules", "Photos of the new shelf"] },
-];
+import { ChatList } from "./sidebar-04/chat-list";
+import { history } from "./sidebar-04/history";
+import { Icon } from "./sidebar-04/icon";
 
 const NEW = "New chat";
 
@@ -30,14 +23,6 @@ const NEW = "New chat";
 export function Sidebar04({ className, children, ...props }: SidebarLayoutProps) {
   // Take it from your router.
   const [chat, setChat] = useState(history[0]!.chats[0]!);
-  const [query, setQuery] = useState("");
-  const search = query.trim().toLowerCase();
-  const found = history
-    .map(({ title, chats }) => ({
-      title,
-      chats: chats.filter((name) => name.toLowerCase().includes(search)),
-    }))
-    .filter(({ chats }) => chats.length > 0);
 
   return (
     <SidebarLayout
@@ -57,38 +42,7 @@ export function Sidebar04({ className, children, ...props }: SidebarLayoutProps)
             Files
           </SidebarItem>
         </SidebarHeader>
-        {/* Chats have no icons, so in a folded sidebar the list is not needed. */}
-        <div className="px-3 pt-1 group-data-[collapsed=true]/sidebar:hidden">
-          <Input
-            type="search"
-            aria-label="Search in chats"
-            placeholder="Search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
-        <SidebarContent
-          aria-label="Chats"
-          className="group-data-[collapsed=true]/sidebar:hidden"
-        >
-          {found.map(({ title, chats }) => (
-            <SidebarGroup key={title} title={title}>
-              {chats.map((name) => (
-                <SidebarItem
-                  key={name}
-                  href={`#${name.toLowerCase().replaceAll(" ", "-")}`}
-                  current={name === chat}
-                  onClick={() => setChat(name)}
-                >
-                  {name}
-                </SidebarItem>
-              ))}
-            </SidebarGroup>
-          ))}
-          {found.length === 0 && (
-            <p className="py-6 text-center text-sm text-muted">Nothing found</p>
-          )}
-        </SidebarContent>
+        <ChatList chat={chat} onSelect={setChat} />
         <SidebarFooter>
           <SidebarItem icon={<Avatar name="Aziza Karimova" size="xs" />}>Aziza Karimova</SidebarItem>
         </SidebarFooter>
@@ -104,19 +58,5 @@ export function Sidebar04({ className, children, ...props }: SidebarLayoutProps)
         <main className="flex min-w-0 flex-1 shrink-0 basis-auto flex-col gap-4 p-4 @3xl:p-6">{children}</main>
       </div>
     </SidebarLayout>
-  );
-}
-
-function Icon({ path }: { path: string }) {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="size-4 shrink-0">
-      <path
-        d={path}
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

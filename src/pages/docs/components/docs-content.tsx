@@ -50,13 +50,25 @@ export function CodeBlock({
   isOutput?: boolean;
 }) {
   const { copied, copy } = useCopy();
+  const lineCount = children.replace(/\n$/, "").split("\n").length;
+  // Одной строке и выводу команды номера не нужны.
+  const isNumbered = !isOutput && lineCount > 1;
 
   return (
     <div className="group/code relative w-full">
       <pre
-        className={`max-h-112 w-full overflow-auto rounded-lg border bg-surface py-3.5 pr-12 pl-4 font-mono text-sm leading-6 ${className ?? ""}`}
+        className={`flex max-h-112 w-full items-start overflow-auto rounded-lg border bg-surface py-3.5 pr-12 font-mono text-sm leading-6 ${isNumbered ? "" : "pl-4"} ${className ?? ""}`}
       >
-        <code>
+        {/* Остаётся на месте при прокрутке вбок и не попадает в выделенный текст. */}
+        {isNumbered && (
+          <span
+            aria-hidden
+            className="sticky left-0 shrink-0 bg-surface px-4 text-right text-muted select-none"
+          >
+            {Array.from({ length: lineCount }, (_, index) => index + 1).join("\n")}
+          </span>
+        )}
+        <code className="shrink-0">
           {(isOutput ? [{ text: children, kind: undefined }] : highlight(children)).map(
             ({ text, kind }, index) =>
               kind ? (

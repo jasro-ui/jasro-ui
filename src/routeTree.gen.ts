@@ -51,6 +51,7 @@ import { Route as DocsComponentsKbdRouteImport } from './apps/routes/docs/compon
 import { Route as DocsComponentsLabelRouteImport } from './apps/routes/docs/components/label'
 import { Route as DocsComponentsMenubarRouteImport } from './apps/routes/docs/components/menubar'
 import { Route as DocsComponentsNumberInputRouteImport } from './apps/routes/docs/components/number-input'
+import { Route as DocsComponentsOdometerRouteImport } from './apps/routes/docs/components/odometer'
 import { Route as DocsComponentsPaginationRouteImport } from './apps/routes/docs/components/pagination'
 import { Route as DocsComponentsPopoverRouteImport } from './apps/routes/docs/components/popover'
 import { Route as DocsComponentsProgressRouteImport } from './apps/routes/docs/components/progress'
@@ -289,6 +290,11 @@ const DocsComponentsNumberInputRoute =
     path: '/components/number-input',
     getParentRoute: () => DocsRouteRoute,
   } as any)
+const DocsComponentsOdometerRoute = DocsComponentsOdometerRouteImport.update({
+  id: '/components/odometer',
+  path: '/components/odometer',
+  getParentRoute: () => DocsRouteRoute,
+} as any)
 const DocsComponentsPaginationRoute =
   DocsComponentsPaginationRouteImport.update({
     id: '/components/pagination',
@@ -447,6 +453,7 @@ export interface FileRoutesByFullPath {
   '/docs/components/label': typeof DocsComponentsLabelRoute
   '/docs/components/menubar': typeof DocsComponentsMenubarRoute
   '/docs/components/number-input': typeof DocsComponentsNumberInputRoute
+  '/docs/components/odometer': typeof DocsComponentsOdometerRoute
   '/docs/components/pagination': typeof DocsComponentsPaginationRoute
   '/docs/components/popover': typeof DocsComponentsPopoverRoute
   '/docs/components/progress': typeof DocsComponentsProgressRoute
@@ -511,6 +518,7 @@ export interface FileRoutesByTo {
   '/docs/components/label': typeof DocsComponentsLabelRoute
   '/docs/components/menubar': typeof DocsComponentsMenubarRoute
   '/docs/components/number-input': typeof DocsComponentsNumberInputRoute
+  '/docs/components/odometer': typeof DocsComponentsOdometerRoute
   '/docs/components/pagination': typeof DocsComponentsPaginationRoute
   '/docs/components/popover': typeof DocsComponentsPopoverRoute
   '/docs/components/progress': typeof DocsComponentsProgressRoute
@@ -578,6 +586,7 @@ export interface FileRoutesById {
   '/docs/components/label': typeof DocsComponentsLabelRoute
   '/docs/components/menubar': typeof DocsComponentsMenubarRoute
   '/docs/components/number-input': typeof DocsComponentsNumberInputRoute
+  '/docs/components/odometer': typeof DocsComponentsOdometerRoute
   '/docs/components/pagination': typeof DocsComponentsPaginationRoute
   '/docs/components/popover': typeof DocsComponentsPopoverRoute
   '/docs/components/progress': typeof DocsComponentsProgressRoute
@@ -646,6 +655,7 @@ export interface FileRouteTypes {
     | '/docs/components/label'
     | '/docs/components/menubar'
     | '/docs/components/number-input'
+    | '/docs/components/odometer'
     | '/docs/components/pagination'
     | '/docs/components/popover'
     | '/docs/components/progress'
@@ -710,6 +720,7 @@ export interface FileRouteTypes {
     | '/docs/components/label'
     | '/docs/components/menubar'
     | '/docs/components/number-input'
+    | '/docs/components/odometer'
     | '/docs/components/pagination'
     | '/docs/components/popover'
     | '/docs/components/progress'
@@ -776,6 +787,7 @@ export interface FileRouteTypes {
     | '/docs/components/label'
     | '/docs/components/menubar'
     | '/docs/components/number-input'
+    | '/docs/components/odometer'
     | '/docs/components/pagination'
     | '/docs/components/popover'
     | '/docs/components/progress'
@@ -1104,6 +1116,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsComponentsNumberInputRouteImport
       parentRoute: typeof DocsRouteRoute
     }
+    '/docs/components/odometer': {
+      id: '/docs/components/odometer'
+      path: '/components/odometer'
+      fullPath: '/docs/components/odometer'
+      preLoaderRoute: typeof DocsComponentsOdometerRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
     '/docs/components/pagination': {
       id: '/docs/components/pagination'
       path: '/components/pagination'
@@ -1297,6 +1316,7 @@ interface DocsRouteRouteChildren {
   DocsComponentsLabelRoute: typeof DocsComponentsLabelRoute
   DocsComponentsMenubarRoute: typeof DocsComponentsMenubarRoute
   DocsComponentsNumberInputRoute: typeof DocsComponentsNumberInputRoute
+  DocsComponentsOdometerRoute: typeof DocsComponentsOdometerRoute
   DocsComponentsPaginationRoute: typeof DocsComponentsPaginationRoute
   DocsComponentsPopoverRoute: typeof DocsComponentsPopoverRoute
   DocsComponentsProgressRoute: typeof DocsComponentsProgressRoute
@@ -1357,6 +1377,7 @@ const DocsRouteRouteChildren: DocsRouteRouteChildren = {
   DocsComponentsLabelRoute: DocsComponentsLabelRoute,
   DocsComponentsMenubarRoute: DocsComponentsMenubarRoute,
   DocsComponentsNumberInputRoute: DocsComponentsNumberInputRoute,
+  DocsComponentsOdometerRoute: DocsComponentsOdometerRoute,
   DocsComponentsPaginationRoute: DocsComponentsPaginationRoute,
   DocsComponentsPopoverRoute: DocsComponentsPopoverRoute,
   DocsComponentsProgressRoute: DocsComponentsProgressRoute,

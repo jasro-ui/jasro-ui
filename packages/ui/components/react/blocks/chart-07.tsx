@@ -6,6 +6,7 @@ import { Badge } from "../badge";
 import { Button } from "../button";
 import { Card } from "../card";
 import { AreaChart } from "../chart";
+import { Odometer } from "../odometer";
 import { Heading } from "../typography";
 
 export interface Chart07Props extends Omit<ComponentProps<"div">, "children"> {
@@ -90,7 +91,9 @@ function Stat({ title, value }: { title: string; value: number }) {
   return (
     <div>
       <dt className="text-sm text-muted">{title}</dt>
-      <dd className="text-2xl/8 font-semibold tabular-nums">{value}%</dd>
+      <dd className="text-2xl/8 font-semibold tabular-nums">
+        <Odometer value={`${value}%`} />
+      </dd>
     </div>
   );
 }

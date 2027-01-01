@@ -3,6 +3,7 @@
 import { type ComponentProps, useId, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Card } from "../card";
+import { Odometer } from "../odometer";
 import { Heading, Text } from "../typography";
 import { AddToCart, ProductPicture } from "./product-card";
 import { Radio } from "../radio";
@@ -46,7 +47,7 @@ export function ProductCardOptions({
               <Heading level={3} size={4}>
                 {title}
               </Heading>
-              <span className="font-semibold tabular-nums">{size.price}</span>
+              <Odometer value={size.price} className="font-semibold" />
             </div>
             <Text size="sm" muted>
               {text}

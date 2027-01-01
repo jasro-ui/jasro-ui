@@ -27,7 +27,7 @@ Usage
   npx jasro-ui doctor [path...]     check colors, spacing, contrast and accessibility
   npx jasro-ui architect [path...]  split big components, join repeated markup
   npx jasro-ui inspect              change components by clicking them in the running project
-  npx jasro-ui preview [name]       open a component or the whole project on a phone
+  npx jasro-ui preview [name]       open the whole project or one component on a phone
   npx jasro-ui snap [name...]       take pictures of components and compare with the last ones
   npx jasro-ui mcp init             connect Claude Code, Cursor, VS Code or Codex to jasro
   npx jasro-ui mcp                  the server itself, AI tools start it on their own

@@ -38,10 +38,10 @@ export function PreviewPage() {
     >
       <DocsSection id="open" title={m.preview_open_title()}>
         <Text>{m.preview_open_text()}</Text>
-        <PackageCommand>preview login-01</PackageCommand>
-        <Text>{m.preview_open_live()}</Text>
-        <Text>{m.preview_open_all()}</Text>
         <PackageCommand>preview</PackageCommand>
+        <Text>{m.preview_open_live()}</Text>
+        <Text>{m.preview_open_one()}</Text>
+        <PackageCommand>preview login-01</PackageCommand>
       </DocsSection>
 
       <DocsSection id="example" title={m.preview_example_title()}>

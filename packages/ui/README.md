@@ -20,7 +20,7 @@ In an empty folder `init` creates a project with Vite, React, TypeScript and Tai
 
 `init` creates `jasro.json` (settings) and `jasro.css` (colors and radius), and imports the theme in the CSS file that loads Tailwind. `add` never replaces a file you already have unless you pass `--overwrite`.
 
-Components go to the folder `components` from `jasro.json`, and blocks to `blocks` inside it. To keep blocks somewhere else, add `"blocks": "src/blocks"`: `add` puts them there with the right imports, and `update` finds them. Blocks you already have do not move by themselves.
+Components go to the folder `components` from `jasro.json`, and blocks to the folder `blocks`. `init` writes both. To keep blocks somewhere else, change the path, for example to `"blocks": "src/blocks"`. If there is no such line, add it: without it blocks go to `blocks` inside the folder for components. `add` puts them there with the right imports, and `update` finds them. Blocks you already have do not move by themselves.
 
 `update` compares three texts: the version you started from, your file and the new version. Your changes stay, new ones are added. Where both changed the same lines, both are left between conflict marks, like in git. It shows the list and asks before it writes anything. `update button` updates only the button and what it needs.
 
@@ -65,7 +65,8 @@ It adds a Vite plugin. Hold Alt and click an element to change its text, colors,
 ## See it on a phone and catch changes
 
 ```bash
-npx jasro-ui preview login-01 # a QR code, the component opens on a phone in the same Wi-Fi
+npx jasro-ui preview          # a QR code, the whole site opens on a phone in the same Wi-Fi
+npx jasro-ui preview login-01 # only one component or block
 npx jasro-ui snap             # takes pictures, the next run compares with them
 npx jasro-ui snap --update    # the way it looks now is right
 ```
@@ -94,7 +95,7 @@ Components are ordinary files in `components/react`.
 
 - Change one: edit `button.tsx`.
 - Add one: create `tabs.tsx` and add a line to `index.json`: `"tabs": "Several views in one place"`.
-- Add a block: create `blocks/pricing.tsx` and a line in `blocks/index.json`. It imports components as `"../button"` and lands in `components/ui/blocks`, or in the folder `blocks` from `jasro.json`.
+- Add a block: create `blocks/pricing.tsx` and a line in `blocks/index.json`. It imports components as `"../button"` and lands in `components/ui/blocks`, or in the folder `blocks` from `jasro.json`. Parts of a big block go to a folder with its name: `blocks/pricing/plan-card.tsx`. They import components as `"../../button"` and need no line in `index.json`.
 
 Then run `pnpm ui:build`. It checks the types and packs every component into `registry/<platform>/<name>.json`, the format the CLI downloads. Never edit `registry` by hand: each build replaces it.
 

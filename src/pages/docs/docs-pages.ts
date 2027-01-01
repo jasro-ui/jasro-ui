@@ -29,49 +29,42 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/update",
         description: m.update_description(),
         words: m.update_words(),
-        isNew: true,
       },
       {
         title: "Doctor",
         to: "/docs/doctor",
         description: m.doctor_description(),
         words: m.doctor_words(),
-        isNew: true,
       },
       {
         title: "Architect",
         to: "/docs/architect",
         description: m.architect_description(),
         words: m.architect_words(),
-        isNew: true,
       },
       {
         title: "Inspect",
         to: "/docs/inspect",
         description: m.inspect_description(),
         words: m.inspect_words(),
-        isNew: true,
       },
       {
         title: "Preview",
         to: "/docs/preview",
         description: m.preview_description(),
         words: m.preview_words(),
-        isNew: true,
       },
       {
         title: "Snap",
         to: "/docs/snap",
         description: m.snap_description(),
         words: m.snap_words(),
-        isNew: true,
       },
       {
         title: "MCP",
         to: "/docs/mcp",
         description: m.mcp_description(),
         words: m.mcp_words(),
-        isNew: true,
       },
       // { title: m.sidebar_theming() },
       // { title: "CLI" },
@@ -141,7 +134,6 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/chart",
         description: m.chart_description(),
         words: m.chart_words(),
-        isNew: true,
       },
       {
         title: "Checkbox",
@@ -191,7 +183,6 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/empty",
         description: m.empty_description(),
         words: m.empty_words(),
-        isNew: true,
       },
       {
         title: "File Upload",
@@ -241,6 +232,12 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/number-input",
         description: m.number_input_description(),
         words: m.number_input_words(),
+      },
+      {
+        title: "Odometer",
+        to: "/docs/components/odometer",
+        description: m.odometer_description(),
+        words: m.odometer_words(),
         isNew: true,
       },
       {
@@ -272,7 +269,6 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/rating",
         description: m.rating_description(),
         words: m.rating_words(),
-        isNew: true,
       },
       {
         title: "Scroll Area",
@@ -303,7 +299,6 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/sidebar",
         description: m.sidebar_description(),
         words: m.sidebar_words(),
-        isNew: true,
       },
       {
         title: "Skeleton",
@@ -322,7 +317,6 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/stepper",
         description: m.stepper_description(),
         words: m.stepper_words(),
-        isNew: true,
       },
       {
         title: "Switch",
@@ -347,7 +341,6 @@ export const getDocsGroups = (): { title: string; items: DocsPageItem[] }[] => [
         to: "/docs/components/tags-input",
         description: m.tags_input_description(),
         words: m.tags_input_words(),
-        isNew: true,
       },
       {
         title: "Textarea",

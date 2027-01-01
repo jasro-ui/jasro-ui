@@ -559,6 +559,11 @@ export const wideBlocks = new Set([
 /** Футер стоит внизу карточки и экрана, как на настоящем сайте. */
 export const isFooter = (id: string) => id.startsWith("footer");
 
+/** Те же блоки без анимации: у них в шапке карточки появляется переключатель. */
+export const stillPreviews: Record<string, ComponentType<PreviewProps>> = {
+  "stats-02": () => <Stats02 animated={false} className="max-w-4xl" />,
+};
+
 /** Живые блоки. Ссылки внутри ведут к соседним блокам, а если такого блока нет, никуда. */
 export const blockPreviews: Record<string, ComponentType<PreviewProps>> = {
   "login-01": ({ full }) => (

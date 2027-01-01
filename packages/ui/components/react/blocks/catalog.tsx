@@ -4,17 +4,12 @@ import { type ComponentProps, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Select, SelectItem } from "../select";
 import { Heading, Text } from "../typography";
-import { formatPrice, ProductCard } from "./product-card";
-import { Card } from "../card";
+import { CatalogGrid } from "./catalog/catalog-grid";
+import type { CatalogProduct } from "./catalog/product";
 
-export interface CatalogProduct {
-  title: string;
-  price: number;
-  image: string;
-  href: string;
-  /** The section of the shop: "Kitchen". */
-  kind: string;
-}
+export { CatalogGrid, type CatalogGridProps } from "./catalog/catalog-grid";
+export { CatalogNothing } from "./catalog/catalog-nothing";
+export type { CatalogProduct } from "./catalog/product";
 
 export interface CatalogProps extends Omit<ComponentProps<"section">, "children"> {
   products: CatalogProduct[];
@@ -55,34 +50,5 @@ export function Catalog({ products, onAdd, className, ...props }: CatalogProps) 
       </div>
       <CatalogGrid products={[...products].sort(orders[order])} onAdd={onAdd} />
     </section>
-  );
-}
-
-/** Products in rows: two on a phone, three or more on a wide screen. */
-export function CatalogGrid({ products, onAdd }: Pick<CatalogProps, "products" | "onAdd">) {
-  return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 @2xl:grid-cols-3">
-      {products.map((product) => (
-        <li key={product.href} className="grid">
-          <ProductCard
-            title={product.title}
-            price={formatPrice(product.price)}
-            image={product.image}
-            href={product.href}
-            onAdd={() => onAdd?.(product)}
-          />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** What to show when no product fits. */
-export function CatalogNothing({ children }: ComponentProps<"div">) {
-  return (
-    <Card className="grid justify-items-center gap-4 border-dashed bg-transparent px-4 py-16 text-center">
-      <Text muted>Nothing fits. Try to change what you are looking for.</Text>
-      {children}
-    </Card>
   );
 }

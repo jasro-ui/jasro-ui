@@ -45,6 +45,9 @@
 - A block is a ready part of a page made of Jasro components: `packages/ui/components/react/blocks/name.tsx`
   and a line in `blocks/index.json`. It imports components as `"../button"`. Its name must differ from
   all components, because `npx jasro-ui add name` is one for both.
+- A block of several components is split: `blocks/name.tsx` puts them together, every part is a file in
+  `blocks/name/`, and the example data is there too. Parts import components as `"../../button"` and have
+  no line in `index.json`. The website shows these files next to the code by itself.
 - Texts inside a block are English and written in place: users change them in their own copy. What a
   user connects (sending data, addresses of links) goes in props.
 - On the website every block has its own page, `/blocks/name`. A new block needs: an item in its

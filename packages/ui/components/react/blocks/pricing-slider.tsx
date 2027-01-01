@@ -4,6 +4,7 @@ import { type ComponentProps, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { buttonClass } from "../button";
 import { Card } from "../card";
+import { Odometer } from "../odometer";
 import { Slider } from "../slider";
 import { Heading, Text } from "../typography";
 
@@ -45,10 +46,10 @@ export function PricingSlider({
       <Card className="grid gap-6 p-6">
         <div className="text-center">
           <p className="text-5xl/14 font-semibold tracking-tight tabular-nums">
-            {money.format(people * price)}
+            <Odometer value={money.format(people * price)} />
           </p>
           <Text size="sm" muted>
-            a month, {money.format(price)} a person
+            a month, <Odometer value={money.format(price)} /> a person
           </Text>
         </div>
         <Slider

@@ -5,6 +5,7 @@ import { twMerge } from "tailwind-merge";
 import { Button } from "../button";
 import { Card } from "../card";
 import { chartColors, PieChart } from "../chart";
+import { Odometer } from "../odometer";
 import { Heading } from "../typography";
 
 // An example: the biggest part goes first.
@@ -43,7 +44,7 @@ export function Chart05({
         <Heading size={4}>{heading}</Heading>
         <div className="grid items-center gap-6 @xl:grid-cols-[14rem_1fr] @xl:gap-8">
           <PieChart data={parts} format={money.format} legend={false} className="mx-auto h-56 max-w-56">
-            <span className="text-2xl/8 font-semibold">{money.format(shown.value)}</span>
+            <Odometer value={money.format(shown.value)} className="text-2xl/8 font-semibold" />
             <span className="text-xs text-muted">{shown.label}</span>
           </PieChart>
           <ul onPointerLeave={() => setActive(null)}>

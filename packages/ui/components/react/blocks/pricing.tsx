@@ -5,6 +5,7 @@ import { twMerge } from "tailwind-merge";
 import { Badge } from "../badge";
 import { buttonClass } from "../button";
 import { Card } from "../card";
+import { Odometer } from "../odometer";
 import { Toggle, ToggleGroup } from "../toggle-group";
 import { Heading, Text } from "../typography";
 
@@ -84,9 +85,10 @@ export function Pricing({
               </div>
               <div>
                 <p className="flex items-baseline gap-1.5">
-                  <span className="text-4xl/11 font-semibold tracking-tight tabular-nums">
-                    {money.format(price[period])}
-                  </span>
+                  <Odometer
+                    value={money.format(price[period])}
+                    className="text-4xl/11 font-semibold tracking-tight"
+                  />
                   <span className="text-sm text-muted">a month</span>
                 </p>
                 <Text size="xs" muted>

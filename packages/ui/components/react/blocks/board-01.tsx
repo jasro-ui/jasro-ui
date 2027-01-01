@@ -10,80 +10,25 @@ import {
   MouseSensor,
   TouchSensor,
   type UniqueIdentifier,
-  useDroppable,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { type ComponentProps, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { twMerge } from "tailwind-merge";
-import { Avatar } from "../avatar";
-import { Badge } from "../badge";
 import { Button } from "../button";
 import { Card } from "../card";
-import { Checkbox } from "../checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../dialog";
-import {
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownSeparator,
-  DropdownTrigger,
-} from "../dropdown";
+import { Dialog, DialogContent, DialogTitle } from "../dialog";
 import { Input } from "../input";
-import { Progress } from "../progress";
 import { Heading } from "../typography";
+import { Icon } from "./board-01/icon";
+import { TaskCard } from "./board-01/task-card";
+import { TaskText } from "./board-01/task-info";
+import { TaskList } from "./board-01/task-list";
+import { example, names, type Task } from "./board-01/tasks";
 
-/** The number says how full the circle of a column is, in percent. */
-const columns = { "To do": 0, "In progress": 50, Done: 100 };
-
-type Column = keyof typeof columns;
-
-const names = Object.keys(columns) as Column[];
-
-export interface Board01Task {
-  id: number;
-  column: Column;
-  title: string;
-  text?: string;
-  label?: string;
-  person?: string;
-  due?: string;
-  isUrgent?: boolean;
-  steps?: { text: string; isDone: boolean }[];
-}
-
-type Task = Board01Task;
-
-const example: Task[] = [
-  { id: 1, column: "To do", title: "Draw the new icons", label: "Design", person: "Aziza Karimova", due: "Jan 12" },
-  { id: 2, column: "To do", title: "Write the welcome letter", label: "Text", person: "Olga Petrova", due: "Jan 15" },
-  {
-    id: 3,
-    column: "In progress",
-    title: "Pay by card",
-    text: "Customers ask for it every day.",
-    label: "Code",
-    person: "Timur Aliev",
-    due: "Tomorrow",
-    isUrgent: true,
-    steps: [
-      { text: "Connect the bank", isDone: true },
-      { text: "Show a receipt", isDone: true },
-      { text: "Try it with a real card", isDone: false },
-    ],
-  },
-  { id: 4, column: "In progress", title: "Make the search faster", label: "Code", person: "Daniel Kim", due: "Jan 9" },
-  { id: 5, column: "Done", title: "Page with prices", label: "Design", person: "Aziza Karimova" },
-];
+export type { Board01Task } from "./board-01/tasks";
 
 export interface Board01Props extends Omit<ComponentProps<"div">, "children"> {
   heading?: string;
@@ -187,9 +132,9 @@ export function Board01({
         >
           <div className="grid items-start gap-4 @3xl:grid-cols-3">
             {names.map((name) => (
-              <List key={name} name={name} tasks={tasks.filter(({ column }) => column === name)}>
+              <TaskList key={name} name={name} tasks={tasks.filter(({ column }) => column === name)}>
                 {(task) => (
-                  <Item
+                  <TaskCard
                     key={task.id}
                     task={task}
                     onChange={(next) => change(tasks.map((item) => (item === task ? next : item)))}
@@ -199,7 +144,7 @@ export function Board01({
                     onDelete={() => change(tasks.filter((item) => item !== task))}
                   />
                 )}
-              </List>
+              </TaskList>
             ))}
           </div>
           {/* The task in the hand. In body nothing cuts it off at the edge of a column. */}
@@ -225,192 +170,5 @@ export function Board01({
         </Dialog>
       </div>
     </div>
-  );
-}
-
-interface ListProps {
-  name: Column;
-  tasks: Task[];
-  children: (task: Task) => ReactNode;
-}
-
-function List({ name, tasks, children }: ListProps) {
-  const { setNodeRef } = useDroppable({ id: name });
-
-  return (
-    <section
-      ref={setNodeRef}
-      aria-label={name}
-      className="grid gap-2 rounded-(--jasro-radius-xl) bg-soft p-2"
-    >
-      <div className="flex items-center gap-2 px-2 py-1">
-        <StageIcon value={columns[name]} />
-        <Heading level={3} size={4} className="text-sm/6">
-          {name}
-        </Heading>
-        <span className="text-sm text-muted tabular-nums">{tasks.length}</span>
-      </div>
-      <SortableContext items={tasks} strategy={verticalListSortingStrategy}>
-        {tasks.map(children)}
-      </SortableContext>
-      {tasks.length === 0 && (
-        <p className="px-2 py-6 text-center text-sm text-muted">No tasks</p>
-      )}
-    </section>
-  );
-}
-
-interface ItemProps {
-  task: Task;
-  onChange: (task: Task) => void;
-  onMove: (column: Column) => void;
-  onDelete: () => void;
-}
-
-function Item({ task, onChange, onMove, onDelete }: ItemProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: task.id,
-    attributes: { role: "group" },
-  });
-
-  return (
-    // The menu and the window are next to the card, so their clicks do not reach it.
-    <div
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      className="relative"
-    >
-      <Card
-        {...attributes}
-        {...listeners}
-        aria-label={task.title}
-        data-dragging={isDragging || undefined}
-        onClick={() => setIsOpen(true)}
-        className={twMerge(
-          "grid cursor-grab touch-manipulation gap-3 bg-bg p-3 select-none focus-visible:outline-2 focus-visible:outline-primary",
-          isDragging && "opacity-40",
-        )}
-      >
-        <TaskText task={task} />
-      </Card>
-      <Dropdown>
-        <DropdownTrigger
-          aria-label={`Move: ${task.title}`}
-          render={<Button variant="ghost" size="xs" iconOnly className="absolute top-3 right-3" />}
-        >
-          <Icon d="M3.5 8h.01M8 8h.01M12.5 8h.01" className="stroke-[2.5]" />
-        </DropdownTrigger>
-        <DropdownContent align="end">
-          <DropdownItem onClick={() => setIsOpen(true)}>
-            <Icon d="M6.5 3H3v10h10V9.5M9.5 3H13v3.5M13 3 7.5 8.5" />
-            Open
-          </DropdownItem>
-          <DropdownSeparator />
-          {names
-            .filter((name) => name !== task.column)
-            .map((name) => (
-              <DropdownItem key={name} onClick={() => onMove(name)}>
-                <StageIcon value={columns[name]} />
-                Move to “{name}”
-              </DropdownItem>
-            ))}
-          <DropdownSeparator />
-          <DropdownItem variant="danger" onClick={onDelete}>
-            <Icon d="M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.5 9h7l.5-9M6.75 7v4M9.25 7v4" />
-            Delete
-          </DropdownItem>
-        </DropdownContent>
-      </Dropdown>
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="grid gap-4">
-          <div>
-            <DialogTitle>{task.title}</DialogTitle>
-            {task.text && <DialogDescription>{task.text}</DialogDescription>}
-          </div>
-          <TaskInfo task={task} />
-          {task.steps?.map((step) => (
-            <label key={step.text} className="flex cursor-pointer items-center gap-3 text-sm">
-              <Checkbox
-                checked={step.isDone}
-                onChange={(event) => {
-                  const next = { ...step, isDone: event.target.checked };
-                  const steps = task.steps?.map((item) => (item === step ? next : item));
-                  onChange({ ...task, steps });
-                }}
-              />
-              <span className={step.isDone ? "text-muted line-through" : ""}>{step.text}</span>
-            </label>
-          ))}
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
-
-function TaskText({ task }: { task: Task }) {
-  return (
-    <>
-      <p className="min-h-6 pt-0.5 pr-8 text-sm font-medium wrap-anywhere">{task.title}</p>
-      <TaskInfo task={task} />
-    </>
-  );
-}
-
-/** The steps, the labels and the person: on the card and in the window. */
-function TaskInfo({ task: { steps = [], label, isUrgent, due, person } }: { task: Task }) {
-  const done = steps.filter(({ isDone }) => isDone).length;
-
-  return (
-    <>
-      {steps.length > 0 && (
-        <div className="flex items-center gap-3 text-xs text-muted tabular-nums">
-          <Progress aria-label="Steps" value={(done / steps.length) * 100} />
-          {done}/{steps.length}
-        </div>
-      )}
-      {(label || person) && (
-        <div className="flex items-center gap-2">
-          {label && <Badge variant="outline">{label}</Badge>}
-          {isUrgent && <Badge variant="danger">Urgent</Badge>}
-          {due && <span className="text-xs text-muted">{due}</span>}
-          {person && <Avatar name={person} size="xs" className="ml-auto" />}
-        </div>
-      )}
-    </>
-  );
-}
-
-function Icon({ d, className }: { d: string; className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d={d}
-        className={className}
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-/** A circle that is as full as the column is close to the end. */
-function StageIcon({ value }: { value: number }) {
-  if (value === 100) {
-    return (
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="size-4">
-        <circle cx="8" cy="8" r="6.25" fill="currentColor" />
-        <path d="m5.5 8.25 1.75 1.75 3.25-3.75" className="stroke-bg" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true" className="size-4">
-      <circle cx="8" cy="8" r="5.5" strokeWidth="1.5" />
-      {/* A thick line around the middle looks like a filled slice. */}
-      <circle cx="8" cy="8" r="1.5" pathLength="100" strokeWidth="3" strokeDasharray={`${value} 100`} transform="rotate(-90 8 8)" />
-    </svg>
   );
 }

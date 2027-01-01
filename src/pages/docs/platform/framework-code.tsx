@@ -74,9 +74,18 @@ export function FrameworkMissing({ text, action }: { text: string; action: strin
 }
 
 /** Код примера для выбранного фреймворка. Если такого кода ещё нет, предлагает React. */
-export function FrameworkCode({ code }: { code: Partial<Record<Framework, string>> }) {
+export function FrameworkCode({
+  code,
+  reactView,
+}: {
+  code: Partial<Record<Framework, string>>;
+  /** Показать вместо обычного кода на React. */
+  reactView?: ReactNode;
+}) {
   const [framework] = useFramework();
   const current = code[framework];
+
+  if (framework === "React" && reactView) return reactView;
 
   return (
     <>

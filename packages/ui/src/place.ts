@@ -12,7 +12,7 @@ export interface Places {
   components: string;
   /** Folder of blocks: "blocks" inside the folder of components, or the one from the settings. */
   blocks: string;
-  /** Where a file of the library goes. The key is its path there: button.tsx, blocks/login-01.tsx. */
+  /** Where a file of the library goes. The key is its path there: button.tsx, blocks/login-01.tsx, blocks/sidebar-01/user-menu.tsx. */
   target(key: string): string;
   /** The code of a file as it is in this project: a block in its own folder has another way to the components. */
   text(key: string, code: string): string;
@@ -26,16 +26,21 @@ export function placesOf(cwd: string, config: Config): Places {
   const blocks = config.blocks === undefined ? usual : resolveInside(cwd, config.blocks);
   if (blocks === components) throw new CliError('jasro.json: "blocks" and "components" must be different folders');
 
-  const way = toPosix(path.relative(blocks, components));
-  const toComponents = way === "" || way.startsWith(".") ? way : `./${way}`;
   const target = (key: string) => (key.startsWith(BLOCKS) ? resolveInside(blocks, key.slice(BLOCKS.length)) : resolveInside(components, key));
 
   return {
     components,
     blocks,
     target,
-    text: (key, code) =>
-      key.startsWith(BLOCKS) && toComponents !== ".." ? code.replace(/(\bfrom\s+["'])\.\.\/(?=[\w-]+["'])/g, (_, start: string) => `${start}${toComponents}/`) : code,
+    text(key, code) {
+      if (!key.startsWith(BLOCKS)) return code;
+      // In the library: "../button" from a block and "../../button" from its part in a folder.
+      const usualWay = key.split("/").slice(1).fill("..").join("/");
+      const relative = toPosix(path.relative(path.dirname(target(key)), components)) || ".";
+      const way = relative.startsWith(".") ? relative : `./${relative}`;
+      if (way === usualWay) return code;
+      return code.replace(/(\bfrom\s+["'])((?:\.\.\/)+)(?=[\w-]+["'])/g, (all, start: string, up: string) => (up === `${usualWay}/` ? `${start}${way}/` : all));
+    },
     leftBehind(key) {
       if (blocks === usual || !key.startsWith(BLOCKS) || existsSync(target(key))) return undefined;
       const old = resolveInside(components, key);

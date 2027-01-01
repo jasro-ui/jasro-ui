@@ -4,6 +4,7 @@ import { useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Button } from "../button";
 import { Input } from "../input";
+import { Odometer } from "../odometer";
 import { Heading, Text } from "../typography";
 import { CatalogGrid, CatalogNothing, type CatalogProps } from "./catalog";
 
@@ -28,7 +29,7 @@ export function CatalogSearch({ products, onAdd, className, ...props }: CatalogP
           className="h-11 px-4"
         />
         <Text size="sm" muted role="status">
-          Found: {found.length}
+          Found: <Odometer value={found.length} />
         </Text>
       </div>
       {found.length > 0 ? (

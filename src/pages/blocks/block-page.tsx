@@ -5,11 +5,18 @@ import { MaximizeIcon } from "lucide-react";
 import { useState } from "react";
 
 import { type PageLink, PageNav } from "@/components/page-nav.tsx";
+import { BlockCode } from "@/pages/blocks/block-code.tsx";
 import { type BlockItem, findBlock, getNeighbors } from "@/pages/blocks/blocks-list.ts";
-import { blockPreviews, isFooter, wideBlocks } from "@/pages/blocks/blocks-preview.tsx";
+import {
+  blockPreviews,
+  isFooter,
+  stillPreviews,
+  wideBlocks,
+} from "@/pages/blocks/blocks-preview.tsx";
 import { DeviceFrame } from "@/pages/blocks/device-frame.tsx";
 import { DeviceSwitch, NO_DEVICE } from "@/pages/blocks/device-switch.tsx";
 import { devices } from "@/pages/blocks/devices.ts";
+import { hasParts, withAlias } from "@/pages/blocks/load-blocks.ts";
 import { ComponentPreview } from "@/pages/docs/components/component-preview.tsx";
 import { InstallCommand } from "@/pages/docs/platform/install-command.tsx";
 import { m } from "@/paraglide/messages.js";
@@ -56,13 +63,18 @@ function BlockCard({ id, code }: { id: string; code: string }) {
   const [deviceId, setDeviceId] = useState(NO_DEVICE);
   const device = devices.find((item) => item.id === deviceId);
 
+  const shownCode = withAlias({ path: `${id}.tsx`, code });
+  const preview = { component: blockPreviews[id]!, code: shownCode };
+  const still = stillPreviews[id];
+
   return (
     <div className="mt-6 grid min-w-0 gap-6">
       <InstallCommand name={id} />
       <ComponentPreview
-        component={blockPreviews[id]!}
-        // Так импорты понятны и тем, кто копирует код руками
-        code={code.replace(/"\.\.\/([\w-]+)"/g, '"@/components/ui/$1"')}
+        component={still ?? preview.component}
+        code={shownCode}
+        animated={still && preview}
+        codeView={hasParts(id, code) && <BlockCode id={id} code={code} />}
         hasHtml={false}
         overlay={device && <DeviceFrame id={id} device={device} />}
         tools={<DeviceSwitch value={deviceId} onChange={setDeviceId} />}

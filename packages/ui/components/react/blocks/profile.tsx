@@ -1,10 +1,15 @@
 "use client";
 
-import { type ComponentProps, useState } from "react";
+import type { ComponentProps } from "react";
 import { twMerge } from "tailwind-merge";
 import { Avatar } from "../avatar";
-import { Button, type ButtonProps, buttonClass } from "../button";
+import { buttonClass } from "../button";
 import { Heading, Text } from "../typography";
+import { FollowButton } from "./profile/follow-button";
+import { ProfileNumbers } from "./profile/profile-numbers";
+
+export { FollowButton, type FollowButtonProps } from "./profile/follow-button";
+export { ProfileNumbers } from "./profile/profile-numbers";
 
 export interface Person {
   name: string;
@@ -51,43 +56,5 @@ export function Profile({
         </a>
       </div>
     </section>
-  );
-}
-
-export function ProfileNumbers({ numbers }: { numbers: { title: string; value: string }[] }) {
-  if (numbers.length === 0) return null;
-
-  return (
-    <dl className="flex flex-wrap gap-x-8 gap-y-3">
-      {numbers.map(({ title, value }) => (
-        <div key={title} className="flex flex-col-reverse">
-          <dt className="text-sm text-muted">{title}</dt>
-          <dd className="text-lg/7 font-semibold tabular-nums">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-export interface FollowButtonProps extends Omit<ButtonProps, "children" | "onClick" | "variant"> {
-  defaultFollowing?: boolean;
-  onFollow?: (following: boolean) => void;
-}
-
-export function FollowButton({ defaultFollowing = false, onFollow, ...props }: FollowButtonProps) {
-  const [following, setFollowing] = useState(defaultFollowing);
-
-  return (
-    <Button
-      variant={following ? "soft" : "primary"}
-      aria-pressed={following}
-      onClick={() => {
-        setFollowing(!following);
-        onFollow?.(!following);
-      }}
-      {...props}
-    >
-      {following ? "Following" : "Follow"}
-    </Button>
   );
 }

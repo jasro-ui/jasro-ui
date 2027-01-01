@@ -28,6 +28,7 @@ export function ComponentPreview({
   overlay,
   tools,
   action,
+  codeView,
   ...plain
 }: Example & {
   /** Тот же пример с анимацией. Если он есть, в шапке появляется переключатель, сразу включённый. */
@@ -48,6 +49,8 @@ export function ComponentPreview({
   tools?: ReactNode;
   /** Кнопка справа в шапке карточки. */
   action?: ReactNode;
+  /** Свой вид кода на React, например с несколькими файлами. */
+  codeView?: ReactNode;
 }) {
   const [animation, setAnimation] = useState(true);
   const [showCode, setShowCode] = useState(false);
@@ -98,6 +101,7 @@ export function ComponentPreview({
       {showCode && (
         <FrameworkCode
           code={{ ...samples, React: code.trim(), HTML: hasHtml ? html : undefined }}
+          reactView={codeView}
         />
       )}
       {/* Превью остаётся на странице: из него берётся HTML */}

@@ -12,7 +12,7 @@ export interface Config {
   platform: "react";
   /** Folder for components, relative to the project. */
   components: string;
-  /** Folder for blocks, relative to the project. Without it they go to "blocks" inside the folder for components. */
+  /** Folder for blocks, relative to the project. "init" writes it; without it they go to "blocks" inside the folder for components. */
   blocks?: string;
   /** Theme file, relative to the project. */
   theme: string;

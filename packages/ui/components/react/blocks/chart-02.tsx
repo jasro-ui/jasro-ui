@@ -4,6 +4,7 @@ import { type ComponentProps, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Card } from "../card";
 import { BarChart } from "../chart";
+import { Odometer } from "../odometer";
 import { Toggle, ToggleGroup } from "../toggle-group";
 import { Heading, Text } from "../typography";
 
@@ -48,7 +49,9 @@ export function Chart02({ data = example, className, ...props }: Chart02Props) {
       <Card className="grid grid-cols-1 gap-5 p-4 @xl:p-6">
         <header className="flex items-start justify-between gap-3">
           <div>
-            <Heading size={3}>{total.toLocaleString("en-US")} visits</Heading>
+            <Heading size={3}>
+              <Odometer value={total} /> visits
+            </Heading>
             <Text size="sm" muted>
               {period === "week" ? "The last 7 days" : "The last 12 months"}
             </Text>

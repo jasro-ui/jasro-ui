@@ -1,5 +1,6 @@
 import { twMerge } from "tailwind-merge";
 import { Button, buttonClass } from "../button";
+import { Odometer } from "../odometer";
 import { Table } from "../table";
 import { Heading, Text, TextLink } from "../typography";
 import { type CartProps, sumOf } from "./cart";
@@ -63,7 +64,7 @@ export function CartTable({
                     />
                   </td>
                   <td className="text-right font-medium tabular-nums">
-                    {formatPrice(price * count)}
+                    <Odometer value={formatPrice(price * count)} />
                   </td>
                   <td className="text-right">
                     <Button
@@ -92,7 +93,7 @@ export function CartTable({
           </Table>
           <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-3">
             <p className="font-semibold tabular-nums" aria-live="polite">
-              Total: {formatPrice(sumOf(items))}
+              Total: <Odometer value={formatPrice(sumOf(items))} />
             </p>
             <a href={checkoutHref} className={buttonClass({ size: "lg" })}>
               Check out

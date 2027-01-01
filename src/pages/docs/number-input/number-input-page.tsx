@@ -45,6 +45,7 @@ const props: ComponentProp[] = [
   { name: "step", type: `number`, value: `1`, text: m.prop_number_input_step },
   { name: "format", type: `Intl.NumberFormatOptions`, text: m.prop_number_input_format },
   { name: "labels", type: `{ less?: string; more?: string }`, text: m.prop_number_input_labels },
+  { name: "animated", type: `boolean`, value: `true`, text: m.prop_number_input_animated },
 ];
 
 export function NumberInputPage() {
@@ -56,10 +57,11 @@ export function NumberInputPage() {
       usage={USAGE}
       example={Example}
       demo="number-input-demo"
+      demoStill="number-input-still"
       sections={sections}
       props={props}
       prev={{ title: "Menubar", to: "/docs/components/menubar" }}
-      next={{ title: "Pagination", to: "/docs/components/pagination" }}
+      next={{ title: "Odometer", to: "/docs/components/odometer" }}
     />
   );
 }

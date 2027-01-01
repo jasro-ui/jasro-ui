@@ -2,44 +2,37 @@
 
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
-import { Button, buttonClass } from "../button";
-import { Card } from "../card";
-import { Empty } from "../empty";
-import { Input, type InputProps } from "../input";
-import { Label } from "../label";
-import { RadioCard, RadioCards } from "../radio";
+import { Button } from "../button";
 import { Stepper } from "../stepper";
 import { Heading, Text } from "../typography";
-import { type CartItem, sumOf } from "./cart";
-import { formatPrice } from "./product-card";
+import type { CartItem } from "./cart";
+import { ContactFields } from "./checkout-01/contact-fields";
+import { DeliveryFields } from "./checkout-01/delivery-fields";
+import { Options } from "./checkout-01/options";
+import { OrderDone } from "./checkout-01/order-done";
+import { OrderSummary } from "./checkout-01/order-summary";
+import {
+  type CheckoutOption,
+  type CheckoutOrder,
+  exampleDeliveries,
+  exampleItems,
+  examplePayments,
+  read,
+} from "./checkout-01/order";
 
-export interface CheckoutOption {
-  id: string;
-  title: string;
-  text: string;
-  /** What it adds to the sum. */
-  price?: number;
-}
-
-/** The names of the fields and what is written there. */
-export type CheckoutOrder = Record<string, string>;
-
-export const exampleItems: CartItem[] = [
-  { id: "1", title: "Clay mug", text: "350 ml", price: 24, count: 2, image: "", href: "#" },
-  { id: "2", title: "Table lamp", text: "Warm light", price: 68, count: 1, image: "", href: "#" },
-];
-
-export const exampleDeliveries: CheckoutOption[] = [
-  { id: "courier", title: "Courier", text: "Tomorrow, to the door", price: 6 },
-  { id: "post", title: "Post", text: "Three or four days", price: 3 },
-  { id: "pickup", title: "Pick up yourself", text: "Today, from the shop" },
-];
-
-// Never ask for the number of a card yourself: send the buyer to the page of Stripe, Payme or a bank.
-export const examplePayments: CheckoutOption[] = [
-  { id: "card", title: "By card", text: "On the safe page of the bank" },
-  { id: "cash", title: "When you get it", text: "By card or in cash" },
-];
+export { ContactFields } from "./checkout-01/contact-fields";
+export { DeliveryFields, type DeliveryFieldsProps } from "./checkout-01/delivery-fields";
+export { Options, type OptionsProps } from "./checkout-01/options";
+export { OrderDone, type OrderDoneProps } from "./checkout-01/order-done";
+export { OrderSummary, type OrderSummaryProps } from "./checkout-01/order-summary";
+export {
+  type CheckoutOption,
+  type CheckoutOrder,
+  exampleDeliveries,
+  exampleItems,
+  examplePayments,
+  read,
+} from "./checkout-01/order";
 
 export interface CheckoutProps extends Omit<ComponentProps<"section">, "children"> {
   items?: CartItem[];
@@ -148,188 +141,5 @@ export function Checkout01({
         </div>
       )}
     </section>
-  );
-}
-
-/** All the fields of a form by their names. */
-export const read = (form: HTMLFormElement | null): CheckoutOrder =>
-  form ? (Object.fromEntries(new FormData(form)) as CheckoutOrder) : {};
-
-function Field({ label, ...props }: InputProps & { label: string }) {
-  return (
-    <Label className="grid content-start gap-2">
-      {label}
-      <Input {...props} />
-    </Label>
-  );
-}
-
-export function ContactFields({ order = {} }: { order?: CheckoutOrder }) {
-  return (
-    <div className="grid gap-4 @md:grid-cols-2">
-      <Field label="Name" name="name" autoComplete="name" defaultValue={order.name} required />
-      <Field
-        label="Phone"
-        name="phone"
-        type="tel"
-        autoComplete="tel"
-        defaultValue={order.phone}
-        required
-      />
-      <div className="@md:col-span-2">
-        <Field
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          defaultValue={order.email}
-          required
-        />
-      </div>
-    </div>
-  );
-}
-
-export interface DeliveryFieldsProps {
-  order: CheckoutOrder;
-  options: CheckoutOption[];
-  onDelivery: (id: string) => void;
-}
-
-/** A way of delivery and the address. An option with the id "pickup" needs no address. */
-export function DeliveryFields({ order, options, onDelivery }: DeliveryFieldsProps) {
-  return (
-    <>
-      <Options name="delivery" options={options} value={order.delivery} onChange={onDelivery} />
-      {order.delivery !== "pickup" && (
-        <div className="grid gap-4 @md:grid-cols-2">
-          <Field
-            label="City"
-            name="city"
-            autoComplete="address-level2"
-            defaultValue={order.city}
-            required
-          />
-          <Field
-            label="Street and house"
-            name="address"
-            autoComplete="street-address"
-            defaultValue={order.address}
-            required
-          />
-        </div>
-      )}
-    </>
-  );
-}
-
-export interface OptionsProps {
-  name: string;
-  options: CheckoutOption[];
-  value?: string;
-  onChange?: (id: string) => void;
-}
-
-export function Options({ name, options, value, onChange }: OptionsProps) {
-  return (
-    <RadioCards name={name} aria-label={name} className="grid gap-3">
-      {options.map(({ id, title, text, price }) => (
-        <RadioCard
-          key={id}
-          value={id}
-          defaultChecked={id === value}
-          onChange={() => onChange?.(id)}
-          required
-        >
-          <span className="font-medium">{title}</span>
-          {price !== undefined && <span className="tabular-nums"> · {formatPrice(price)}</span>}
-          <span className="block text-muted">{text}</span>
-        </RadioCard>
-      ))}
-    </RadioCards>
-  );
-}
-
-export interface OrderSummaryProps {
-  items: CartItem[];
-  /** Before it is chosen, there is only the sum of the products. */
-  delivery?: CheckoutOption;
-}
-
-/** What is bought and how much it costs. */
-export function OrderSummary({ items, delivery }: OrderSummaryProps) {
-  const sum = sumOf(items);
-
-  return (
-    <Card className="grid gap-4 text-sm">
-      <Heading level={2} size={4}>
-        Your order
-      </Heading>
-      <ul className="grid gap-3">
-        {items.map(({ id, title, text, price, count, image }) => (
-          <li key={id} className="flex items-center gap-3">
-            {image && (
-              <img src={image} alt="" className="size-12 rounded-(--jasro-radius) object-cover" />
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{title}</p>
-              <p className="text-muted">
-                {text && `${text}, `}× {count}
-              </p>
-            </div>
-            <span className="tabular-nums">{formatPrice(price * count)}</span>
-          </li>
-        ))}
-      </ul>
-      <dl aria-live="polite" className="grid gap-2 border-t border-line pt-4 tabular-nums">
-        <div className="flex justify-between gap-4">
-          <dt className="text-muted">Products</dt>
-          <dd>{formatPrice(sum)}</dd>
-        </div>
-        <div className="flex justify-between gap-4">
-          <dt className="text-muted">Delivery</dt>
-          <dd>
-            {delivery ? (delivery.price ? formatPrice(delivery.price) : "Free") : "On the next step"}
-          </dd>
-        </div>
-        <div className="flex justify-between gap-4 pt-1 text-base font-semibold">
-          <dt>Total</dt>
-          <dd>{formatPrice(sum + (delivery?.price ?? 0))}</dd>
-        </div>
-      </dl>
-    </Card>
-  );
-}
-
-export interface OrderDoneProps {
-  number: string;
-  email?: string;
-  shopHref: string;
-}
-
-export function OrderDone({ number, email, shopHref }: OrderDoneProps) {
-  return (
-    <Empty
-      role="status"
-      level={2}
-      icon={
-        <svg viewBox="0 0 16 16" fill="none">
-          <path
-            d="m3 8.5 3.5 3.5L13 4.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      }
-      title={`Order ${number} is placed`}
-      text={email && `We have sent the details to ${email}.`}
-      className="py-16"
-    >
-      <a href={shopHref} className={buttonClass({ variant: "outline" })}>
-        Back to the shop
-      </a>
-    </Empty>
   );
 }

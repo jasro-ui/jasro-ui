@@ -5,6 +5,7 @@ import { twMerge } from "tailwind-merge";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
 import { Label } from "../label";
+import { Odometer } from "../odometer";
 import { Sheet, SheetClose, SheetContent, SheetFooter, SheetTitle, SheetTrigger } from "../sheet";
 import { Slider } from "../slider";
 import { Heading } from "../typography";
@@ -58,7 +59,7 @@ export function CatalogFilters({ products, onAdd, className, ...props }: Catalog
           value={limit}
           onValueChange={(next) => setLimit(next)}
         />
-        <span className="text-sm text-muted tabular-nums">{formatPrice(limit)}</span>
+        <Odometer value={formatPrice(limit)} className="text-sm text-muted" />
       </div>
     </div>
   );
@@ -83,7 +84,9 @@ export function CatalogFilters({ products, onAdd, className, ...props }: Catalog
             <SheetTitle>Filters</SheetTitle>
             {fields}
             <SheetFooter className="grid justify-stretch">
-              <SheetClose render={<Button size="xl" />}>Show {found.length}</SheetClose>
+              <SheetClose render={<Button size="xl" />}>
+                Show <Odometer value={found.length} />
+              </SheetClose>
             </SheetFooter>
           </SheetContent>
         </Sheet>

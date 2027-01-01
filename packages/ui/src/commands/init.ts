@@ -83,18 +83,22 @@ async function connect({ cwd, yes, force, registry }: InitOptions): Promise<void
 
   const componentsDir = resolveInside(cwd, components);
   const themeFile = resolveInside(cwd, theme);
+  const old = existsSync(path.join(cwd, CONFIG_FILE)) ? await readConfig(cwd).catch(() => undefined) : undefined;
+  const folder = toPosix(path.relative(cwd, componentsDir));
+  // The usual folder follows the components, one that the user chose stays.
+  const isOwn = old?.blocks !== undefined && path.resolve(cwd, old.blocks) !== path.resolve(cwd, old.components, "blocks");
   const config: Config = {
     platform: "react",
-    components: toPosix(path.relative(cwd, componentsDir)),
+    components: folder,
+    // Written even when it is the usual one, so that people see it and can change it.
+    blocks: isOwn ? old.blocks : `${folder}/blocks`,
     theme: toPosix(path.relative(cwd, themeFile)),
     registry: registry ?? BUILTIN_REGISTRY,
   };
 
   // With --force the components stay, so what is known about them stays too.
   // And so do the settings that init does not ask about.
-  const old = existsSync(path.join(cwd, CONFIG_FILE)) ? await readConfig(cwd).catch(() => undefined) : undefined;
   const versions = { ...old?.versions };
-  if (old?.blocks !== undefined) config.blocks = old.blocks;
   if (old?.usage !== undefined) config.usage = old.usage;
 
   await mkdir(componentsDir, { recursive: true });

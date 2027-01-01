@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 import { twMerge } from "tailwind-merge";
 import { buttonClass } from "../button";
 import { Input } from "../input";
+import { Odometer } from "../odometer";
 import { TextLink } from "../typography";
 
 // An example: put your own sections here.
@@ -78,7 +79,7 @@ export function HeaderShop({
             className={buttonClass({ variant: "outline" })}
           >
             <Icon path="M3.25 5.25h9.5l.75 8.5h-11l.75-8.5ZM5.5 7V4.5a2.5 2.5 0 0 1 5 0V7" />
-            <span className="tabular-nums">{cartCount}</span>
+            <Odometer value={cartCount} />
           </a>
         </div>
         <nav aria-label="Sections" className="-mx-4 overflow-x-auto px-1 py-2 [scrollbar-width:none]">

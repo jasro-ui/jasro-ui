@@ -7,61 +7,28 @@ import {
   MouseSensor,
   pointerWithin,
   TouchSensor,
-  useDraggable,
-  useDroppable,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { type ComponentProps, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { twMerge } from "tailwind-merge";
-import { Avatar } from "../avatar";
-import { Badge } from "../badge";
-import { Button } from "../button";
 import { Card } from "../card";
-import {
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownSeparator,
-  DropdownTrigger,
-} from "../dropdown";
-import { Progress } from "../progress";
+import { Odometer } from "../odometer";
 import { Heading } from "../typography";
+import { DealText } from "./board-02/deal-text";
+import { Deal } from "./board-02/deal";
+import {
+  type Board02Deal,
+  type Board02Stage,
+  example,
+  exampleStages,
+  money,
+  sumOf,
+} from "./board-02/deals";
+import { Stage } from "./board-02/stage";
 
-export interface Board02Deal {
-  id: number;
-  company: string;
-  person: string;
-  sum: number;
-  /** What to do next. */
-  next?: string;
-  /** The next step is late. */
-  isLate?: boolean;
-  stage: string;
-}
-
-export interface Board02Stage {
-  name: string;
-  /** How often deals from here end well, in percent. */
-  chance: number;
-}
-
-const exampleStages: Board02Stage[] = [
-  { name: "New", chance: 10 },
-  { name: "Talks", chance: 40 },
-  { name: "Offer", chance: 70 },
-  { name: "Won", chance: 100 },
-];
-
-const example: Board02Deal[] = [
-  { id: 1, company: "Green Post", person: "Aziza Karimova", sum: 4200, next: "Call today", stage: "New" },
-  { id: 2, company: "Clay Works", person: "Timur Aliev", sum: 1800, next: "Write a letter", isLate: true, stage: "New" },
-  { id: 3, company: "North Coffee", person: "Olga Petrova", sum: 7600, next: "Meet on Monday", stage: "Talks" },
-  { id: 4, company: "Oak & Sons", person: "Daniel Kim", sum: 12400, next: "Send the contract", stage: "Offer" },
-  { id: 5, company: "Blue Lake", person: "Aziza Karimova", sum: 3100, next: "Wait for an answer", stage: "Offer" },
-  { id: 6, company: "Sun Bakery", person: "Timur Aliev", sum: 5900, stage: "Won" },
-];
+export type { Board02Deal, Board02Stage } from "./board-02/deals";
 
 export interface Board02Props extends Omit<ComponentProps<"div">, "children"> {
   heading?: string;
@@ -126,7 +93,9 @@ export function Board02({
             ].map(({ name, sum }) => (
               <div key={name}>
                 <dt className="text-muted">{name}</dt>
-                <dd className="font-semibold tabular-nums">{money.format(sum)}</dd>
+                <dd className="font-semibold">
+                  <Odometer value={money.format(sum)} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -173,145 +142,3 @@ export function Board02({
     </div>
   );
 }
-
-function Stage({
-  stage: { name, chance },
-  deals,
-  children,
-}: {
-  stage: Board02Stage;
-  deals: Board02Deal[];
-  children: (deal: Board02Deal) => ReactNode;
-}) {
-  const { setNodeRef, isOver } = useDroppable({ id: name });
-
-  return (
-    <section
-      ref={setNodeRef}
-      aria-label={name}
-      className={twMerge(
-        "grid content-start gap-2 rounded-(--jasro-radius-xl) bg-soft p-2 @lg:min-h-64",
-        isOver && "outline-2 -outline-offset-2 outline-primary",
-      )}
-    >
-      <div className="grid gap-2 px-2 pt-1 pb-2 text-sm tabular-nums">
-        <div className="flex items-center gap-2">
-          <StageIcon value={chance} />
-          <Heading level={3} size={4} className="text-sm/6">
-            {name}
-          </Heading>
-          <span className="text-muted">{deals.length}</span>
-          <span className="ml-auto font-medium">{money.format(sumOf(deals))}</span>
-        </div>
-        <div className="flex items-center gap-3 text-xs text-muted">
-          <Progress aria-label="Chance" value={chance} className="[&>*]:h-1 [&>*]:bg-line" />
-          {chance}%
-        </div>
-      </div>
-      {deals.map(children)}
-      {deals.length === 0 && (
-        <p className="px-2 py-6 text-center text-sm text-muted">No deals</p>
-      )}
-    </section>
-  );
-}
-
-function Deal({
-  deal,
-  stages,
-  onMove,
-  onDelete,
-}: {
-  deal: Board02Deal;
-  stages: Board02Stage[];
-  onMove: (stage: string) => void;
-  onDelete: () => void;
-}) {
-  const { listeners, setNodeRef, isDragging } = useDraggable({ id: deal.id });
-
-  return (
-    <Card
-      ref={setNodeRef}
-      {...listeners}
-      data-dragging={isDragging || undefined}
-      className={twMerge(
-        "relative cursor-grab touch-manipulation bg-bg p-3 select-none",
-        isDragging && "opacity-40",
-      )}
-    >
-      <DealText deal={deal} />
-      <Dropdown>
-        <DropdownTrigger
-          aria-label={`Move: ${deal.company}`}
-          render={<Button variant="ghost" size="xs" iconOnly className="absolute top-2.5 right-2" />}
-        >
-          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <circle cx="3.5" cy="8" r="1.25" />
-            <circle cx="8" cy="8" r="1.25" />
-            <circle cx="12.5" cy="8" r="1.25" />
-          </svg>
-        </DropdownTrigger>
-        <DropdownContent align="end">
-          {stages.map((stage) => (
-            <DropdownItem key={stage.name} onClick={() => onMove(stage.name)}>
-              <StageIcon value={stage.chance} />
-              Move to “{stage.name}”
-            </DropdownItem>
-          ))}
-          <DropdownSeparator />
-          <DropdownItem variant="danger" onClick={onDelete}><svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-<path d="M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.5 9h7l.5-9M6.75 7v4M9.25 7v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-</svg>Delete</DropdownItem>
-        </DropdownContent>
-      </Dropdown>
-    </Card>
-  );
-}
-
-function DealText({ deal }: { deal: Board02Deal }) {
-  const { company, person, sum, next, isLate } = deal;
-
-  return (
-    <div className="grid gap-3 text-sm">
-      <div className="pr-8">
-        <p className="truncate font-medium">{company}</p>
-        <p className="text-muted tabular-nums">{money.format(sum)}</p>
-      </div>
-      <div className="flex min-h-6 items-center justify-between gap-2">
-        {next ? (
-          <Badge variant={isLate ? "danger" : "outline"}>{next}</Badge>
-        ) : (
-          <Badge variant="soft">Done</Badge>
-        )}
-        <Avatar name={person} size="xs" />
-      </div>
-    </div>
-  );
-}
-
-/** A circle that is as full as the stage is close to the end. */
-function StageIcon({ value }: { value: number }) {
-  if (value >= 100) {
-    return (
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="size-4 shrink-0">
-        <circle cx="8" cy="8" r="6.25" fill="currentColor" />
-        <path d="m5.5 8.25 1.75 1.75 3.25-3.75" className="stroke-bg" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="size-4 shrink-0">
-      <circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="1.5" />
-      {/* A thick line around the middle looks like a filled slice. */}
-      <circle cx="8" cy="8" r="1.5" pathLength="100" stroke="currentColor" strokeWidth="3" strokeDasharray={`${value} 100`} transform="rotate(-90 8 8)" />
-    </svg>
-  );
-}
-
-const sumOf = (deals: Board02Deal[]) => deals.reduce((total, { sum }) => total + sum, 0);
-
-const money = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});

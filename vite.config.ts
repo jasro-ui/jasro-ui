@@ -73,6 +73,7 @@ const localizedPages = [
   "/docs/components/label",
   "/docs/components/menubar",
   "/docs/components/number-input",
+  "/docs/components/odometer",
   "/docs/components/pagination",
   "/docs/components/popover",
   "/docs/components/progress",

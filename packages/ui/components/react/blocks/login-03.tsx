@@ -1,10 +1,9 @@
 "use client";
 
 import SiGoogle from "@icons-pack/react-simple-icons/icons/SiGoogle";
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { type ComponentProps, useId, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Alert } from "../alert";
-import { Avatar, AvatarGroup } from "../avatar";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
 import { Input, PasswordInput } from "../input";
@@ -12,13 +11,16 @@ import { Label } from "../label";
 import { Separator } from "../separator";
 import { Heading, Text, TextLink } from "../typography";
 import { Card } from "../card";
-
+import { Field } from "./login-03/field";
+import { Icon } from "./login-03/icon";
+import { PeoplePanel, type Person } from "./login-03/people-panel";
+import { PicturePanel } from "./login-03/picture-panel";
 
 export interface Login03Props extends Omit<ComponentProps<"div">, "children"> {
   /** The address of the picture. It is only a decoration, so screen readers skip it. */
   image: string;
   /** The people in the lower panel. Without them the panel is not shown. */
-  people?: { name: string; src?: string }[];
+  people?: Person[];
   /** Send the data to your server here. Throw an Error to show its text above the fields. */
   onLogin?: (data: { email: string; password: string; remember: boolean }) => void | Promise<void>;
   /** Without it the Google button is not shown. */
@@ -63,24 +65,7 @@ export function Login03({
   return (
     <div className={twMerge("@container grid min-h-dvh w-full bg-bg", className)} {...props}>
       <div className="grid gap-3 p-3 @3xl:grid-cols-2">
-        <div className="@container relative hidden overflow-hidden rounded-(--jasro-radius-xl) bg-surface @3xl:block">
-          <img src={image} alt="" className="absolute inset-0 size-full object-cover" />
-          <div aria-hidden="true" className="absolute inset-x-0 top-[16%] select-none">
-            <p className="text-center text-[30cqw] leading-none font-bold tracking-tighter text-white">
-              Hello
-            </p>
-            {/* A piece of glass: it blurs the part of the word behind it. */}
-            <div className="absolute top-[45%] left-1/2 size-[42cqw] -translate-x-1/4 rounded-full border border-white/40 bg-linear-to-br from-white/45 via-white/5 to-white/25 shadow-2xl backdrop-blur-lg" />
-          </div>
-          <div className="absolute inset-x-0 bottom-0 grid gap-2 bg-linear-to-t from-black/60 to-transparent p-8 pt-24">
-            <Heading level={2} className="text-white">
-              All your work in one place
-            </Heading>
-            <Text size="sm" className="max-w-sm text-white/85">
-              Tasks, files and messages of the team are here. Start from where you stopped.
-            </Text>
-          </div>
-        </div>
+        <PicturePanel image={image} />
 
         <div className="grid grid-rows-[1fr_auto] gap-3">
           <Card className="grid place-items-center px-4 py-10 @3xl:px-8">
@@ -176,54 +161,9 @@ export function Login03({
             </div>
           </Card>
 
-          {people.length > 0 && (
-            <Card className="flex items-center gap-4 px-5 py-4">
-              <AvatarGroup className="*:ring-surface">
-                {people.map(({ name, src }) => (
-                  <Avatar key={name} name={name} src={src} size="lg" />
-                ))}
-              </AvatarGroup>
-              <div>
-                <Text size="sm" className="font-medium">
-                  Your team is already here
-                </Text>
-                <Text size="xs" muted>
-                  Sign in and join them.
-                </Text>
-              </div>
-            </Card>
-          )}
+          {people.length > 0 && <PeoplePanel people={people} />}
         </div>
       </div>
     </div>
-  );
-}
-
-/** A field with an icon on the left. */
-function Field({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <div className="relative">
-      {children}
-      <Icon className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-muted">
-        {icon}
-      </Icon>
-    </div>
-  );
-}
-
-function Icon({ className, children }: { className?: string; children: ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.25"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      {children}
-    </svg>
   );
 }

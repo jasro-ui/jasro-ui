@@ -1,6 +1,7 @@
 // Packs components/<platform>/* into registry/<platform>/*.json, the format the CLI downloads.
 // A component is every file with its name, for example button.tsx. Styles are Tailwind classes.
-// Blocks are ready parts of pages, they lie in components/<platform>/blocks.
+// Blocks are ready parts of pages, they lie in components/<platform>/blocks. The parts of a big block
+// lie in a folder with its name: blocks/sidebar-01.tsx and blocks/sidebar-01/user-menu.tsx.
 // npm packages and other Jasro components it needs are read from its imports.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -16,7 +17,11 @@ const fail = (message) => {
   console.error(`✖ ${message}`);
   process.exit(1);
 };
-const nameOf = (file) => path.basename(file).split(".")[0];
+/** Whose file it is: button.tsx is "button", blocks/sidebar-01/user-menu.tsx is "sidebar-01". */
+const nameOf = (file) => {
+  const parts = file.split("/");
+  return parts[parts[0] === BLOCKS ? 1 : 0].split(".")[0];
+};
 const packageOf = (specifier) => specifier.split("/").slice(0, specifier.startsWith("@") ? 2 : 1).join("/");
 const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -29,7 +34,13 @@ function build(platform) {
   };
   const listFiles = (folder) =>
     existsSync(path.join(from, folder))
-      ? readdirSync(path.join(from, folder)).filter((file) => !SERVICE_FILES.has(file)).sort().reverse()
+      ? readdirSync(path.join(from, folder), { withFileTypes: true })
+          .filter(({ name }) => !SERVICE_FILES.has(name))
+          .sort((a, b) => (a.name < b.name ? 1 : -1))
+          // The block itself goes first, then its parts.
+          .flatMap((entry) =>
+            entry.isDirectory() ? readdirSync(path.join(from, folder, entry.name)).sort().map((file) => `${entry.name}/${file}`) : entry.name,
+          )
       : [];
   const blocks = describe(BLOCKS);
   const components = describe("");
@@ -61,10 +72,12 @@ function build(platform) {
       for (const [, specifier] of content.matchAll(IMPORT)) {
         if (!specifier.startsWith(".")) {
           if (!PROVIDED.has(packageOf(specifier))) dependencies.add(packageOf(specifier));
-        } else if (nameOf(specifier) !== name) {
-          if (!Object.hasOwn(descriptions, nameOf(specifier))) fail(`${platform}/${file} imports "${specifier}", which is not a component`);
-          needed.add(nameOf(specifier));
+          continue;
         }
+        const target = nameOf(path.posix.join(path.posix.dirname(file), specifier));
+        if (target === name) continue;
+        if (!Object.hasOwn(descriptions, target)) fail(`${platform}/${file} imports "${specifier}", which is not a component`);
+        needed.add(target);
       }
     }
     const item = { name, description, dependencies: [...dependencies], components: [...needed], files: packed };
