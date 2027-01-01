@@ -1,6 +1,6 @@
 import { Code, Text } from "@jasro/typography.tsx";
 
-import { DocsSection } from "@/pages/docs/components/docs-content.tsx";
+import { CodeBlock, DocsSection } from "@/pages/docs/components/docs-content.tsx";
 import { DocsPage } from "@/pages/docs/components/docs-page.tsx";
 import type { TocItem } from "@/pages/docs/components/docs-toc.tsx";
 import {
@@ -23,6 +23,8 @@ const sections = [
   { id: "init", title: m.install_init_title },
   { id: "add-component", title: m.install_add_title },
   { id: "usage", title: m.install_usage_title },
+  { id: "blocks-folder", title: m.install_blocks_title },
+  { id: "usage-data", title: m.install_data_title },
 ];
 
 export function InstallationPage() {
@@ -88,6 +90,21 @@ function WebSteps({ isReact }: { isReact: boolean }) {
         <FrameworkCard title={m.code_tab()}>
           <FrameworkCode code={{ React: USAGE }} />
         </FrameworkCard>
+      </DocsSection>
+
+      <DocsSection id="blocks-folder" title={m.install_blocks_title()}>
+        <Text>{m.install_blocks_text()}</Text>
+        <CodeBlock>{`"blocks": "src/blocks"`}</CodeBlock>
+        <Text>{m.install_blocks_after()}</Text>
+      </DocsSection>
+
+      <DocsSection id="usage-data" title={m.install_data_title()}>
+        <Text>{m.install_data_text()}</Text>
+        <Text>{m.install_data_off()}</Text>
+        <CodeBlock>{`"usage": false`}</CodeBlock>
+        <Text>
+          {m.install_data_env()} <Code>DO_NOT_TRACK=1</Code>
+        </Text>
       </DocsSection>
     </>
   );

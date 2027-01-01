@@ -12,12 +12,16 @@ export interface Config {
   platform: "react";
   /** Folder for components, relative to the project. */
   components: string;
+  /** Folder for blocks, relative to the project. Without it they go to "blocks" inside the folder for components. */
+  blocks?: string;
   /** Theme file, relative to the project. */
   theme: string;
   /** "builtin", an https URL or a local folder. */
   registry: string;
   /** The Jasro version every file came from. "update" needs it to tell the user's changes from ours. */
   versions?: Record<string, string>;
+  /** false: do not count which components are added. */
+  usage?: boolean;
 }
 
 /** Resolves a path and refuses anything that would land outside of root. */
@@ -42,6 +46,9 @@ export async function readConfig(cwd: string): Promise<Config> {
   }
   for (const key of ["platform", "components", "theme", "registry"] as const) {
     if (typeof raw?.[key] !== "string" || !raw[key]) throw new CliError(`${CONFIG_FILE}: "${key}" is missing`);
+  }
+  if (raw.blocks !== undefined && (typeof raw.blocks !== "string" || !raw.blocks)) {
+    throw new CliError(`${CONFIG_FILE}: "blocks" must be a folder, for example "src/blocks"`);
   }
   if (raw.platform !== "react") throw new CliError(`${CONFIG_FILE}: platform "${raw.platform}" is not supported yet`);
   const { versions, ...config } = raw as Config;

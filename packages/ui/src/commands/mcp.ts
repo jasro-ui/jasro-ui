@@ -173,8 +173,8 @@ async function copy(cwd: string, args: Args): Promise<string> {
 
   const output = existsSync(path.join(root, CONFIG_FILE)) ? [] : [await run(root, ["init", "--yes", "--connect-only"])];
   output.push(await run(root, ["add", ...list, ...(args.overwrite === true ? ["--overwrite"] : [])]));
-  const { components } = await readConfig(root);
-  output.push(`Components are in ${components}, blocks are in ${components}/blocks.`);
+  const { components, blocks = `${components}/blocks` } = await readConfig(root);
+  output.push(`Components are in ${components}, blocks are in ${blocks}.`);
   return output.join("\n\n");
 }
 

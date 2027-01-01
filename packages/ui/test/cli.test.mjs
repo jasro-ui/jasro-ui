@@ -9,6 +9,9 @@ import { gzipSync } from "node:zlib";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+// Tests must not add to the real numbers. The commands started from here get the same variables.
+process.env.DO_NOT_TRACK = "1";
+
 const CLI = fileURLToPath(new URL("../dist/index.js", import.meta.url));
 const REGISTRY = fileURLToPath(new URL("../registry", import.meta.url));
 const run = (cwd, ...args) => {
@@ -204,6 +207,55 @@ test("add copies a block together with the components it needs", () => {
     assert.ok(existsSync(path.join(dir, `src/components/ui/${name}.tsx`)), name);
   }
   assert.match(run(dir, "add").out, /Components:[^]*button[^]*Blocks:[^]*login-01/);
+});
+
+test("blocks go to their own folder with imports that work, and update finds them there", async () => {
+  const setBlocks = (dir, blocks) => writeFileSync(path.join(dir, "jasro.json"), JSON.stringify({ ...JSON.parse(read(dir, "jasro.json")), blocks }));
+  const wanted = { "src/blocks": "../components/ui/", "src/components": "./ui/", "src/components/ui/parts/big": "../../", "src/components/blocks": "../ui/" };
+  for (const [blocks, way] of Object.entries(wanted)) {
+    const dir = project();
+    run(dir, "init", "-y");
+    setBlocks(dir, blocks);
+    assert.equal(run(dir, "add", "login-01").code, 0);
+    const block = read(dir, `${blocks}/login-01.tsx`);
+    const imports = [...block.matchAll(/from "(\.[^"]+)"/g)].map((match) => match[1]);
+    assert.ok(imports.length > 0);
+    for (const name of imports) {
+      assert.ok(name.startsWith(way), `${blocks}: ${name}`);
+      assert.ok(existsSync(path.join(dir, blocks, `${name}.tsx`)), `${blocks}: ${name}`);
+    }
+    assert.ok(!existsSync(path.join(dir, "src/components/ui/blocks")));
+  }
+
+  const dir = project();
+  run(dir, "init", "-y");
+  run(dir, "add", "login-02");
+  setBlocks(dir, "src/blocks");
+  run(dir, "add", "login-01");
+  const file = "src/blocks/login-01.tsx";
+  const ours = read(dir, file);
+  const { files } = JSON.parse(readFileSync(path.join(REGISTRY, "react/login-01.json"), "utf8"));
+  const config = JSON.parse(read(dir, "jasro.json"));
+  // With the version known and unknown: the published text has the usual imports in both cases.
+  for (const version of ["0.0.1", undefined]) {
+    writeFileSync(path.join(dir, file), `// old\n${ours}\nexport const mine = 1;\n`);
+    writeFileSync(path.join(dir, "jasro.json"), JSON.stringify({ ...config, versions: { ...config.versions, "blocks/login-01.tsx": version } }));
+    await withNpm({ "0.0.1": { "blocks/login-01.tsx": `// old\n${files[0].content}` } }, async (update) => {
+      const { out } = await update(dir, "-y");
+      assert.match(out, /1 file still in src\/components\/ui\/blocks\. Move to src\/blocks[^]*login-02\.tsx/);
+      assert.match(out, /src\/blocks\/login-01\.tsx: updated, your changes are kept/);
+    });
+    assert.equal(read(dir, file), `${ours}\nexport const mine = 1;\n`);
+  }
+  run(dir, "init", "--force", "-y");
+  assert.equal(JSON.parse(read(dir, "jasro.json")).blocks, "src/blocks");
+
+  setBlocks(dir, "src/components/ui");
+  assert.match(run(dir, "add", "login-03").out, /must be different folders/);
+  setBlocks(dir, "../outside");
+  assert.match(run(dir, "add", "login-03").out, /must be inside/);
+  setBlocks(dir, 5);
+  assert.match(run(dir, "add", "login-03").out, /"blocks" must be a folder/);
 });
 
 /** Sends messages to the MCP server and returns its answers by id. */
@@ -695,4 +747,55 @@ test("preview draws a QR code of the right size, and explains what is missing", 
   run(dir, "init", "-y");
   assert.match(run(dir, "preview", "button").out, /"button" is not in this project/);
   assert.match(run(dir, "snap").out, /no components yet/);
+});
+
+test("add counts what was asked for, and only after the notice and with permission", async () => {
+  const received = [];
+  const server = createServer((request, response) => {
+    let body = "";
+    request.on("data", (part) => (body += part));
+    request.on("end", () => {
+      received.push(JSON.parse(body));
+      response.end();
+    });
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  const home = mkdtempSync(path.join(tmpdir(), "jasro-home-"));
+  const env = { ...process.env, CI: "", DO_NOT_TRACK: "", APPDATA: home, XDG_CONFIG_HOME: home };
+  env.JASRO_USAGE_URL = `http://127.0.0.1:${server.address().port}`;
+  const dir = project();
+  run(dir, "init", "-y");
+  // Not spawnSync: the server lives in this process and has to answer.
+  const add = (variables, ...names) =>
+    new Promise((done) => {
+      const child = spawn(process.execPath, [CLI, "add", ...names, "--cwd", dir], { env: { ...env, ...variables } });
+      child.on("exit", done);
+    });
+
+  try {
+    // Nobody has seen the notice, and it must not be marked as seen.
+    assert.equal(await add({}, "separator"), 0);
+    assert.deepEqual(received, []);
+    assert.ok(!existsSync(path.join(home, "jasro")));
+
+    mkdirSync(path.join(home, "jasro"));
+    writeFileSync(path.join(home, "jasro/usage-notice"), "");
+    const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    // separator is there already, so it was not added.
+    await add({}, "kbd", "separator");
+    assert.deepEqual(received.splice(0), [{ version, names: ["kbd"] }]);
+    await add({}, "kbd");
+    await add({ DO_NOT_TRACK: "1" }, "label");
+    await add({ CI: "true" }, "skeleton");
+    assert.deepEqual(received, []);
+
+    const config = JSON.parse(read(dir, "jasro.json"));
+    writeFileSync(path.join(dir, "jasro.json"), JSON.stringify({ ...config, usage: false }));
+    await add({}, "progress");
+    assert.deepEqual(received, []);
+    assert.equal(JSON.parse(read(dir, "jasro.json")).usage, false);
+    assert.equal(await add({ JASRO_USAGE_URL: "http://127.0.0.1:1" }, "switch"), 0);
+  } finally {
+    server.close();
+  }
 });

@@ -9,6 +9,7 @@ import { CONFIG_FILE, readConfig, resolveInside } from "../config.ts";
 import { listFiles } from "../files.ts";
 import { CliError, log } from "../log.ts";
 import { loadParser } from "../parser.ts";
+import { placesOf } from "../place.ts";
 import { projectFormatter } from "../prettier.ts";
 
 interface ArchitectOptions {
@@ -23,10 +24,10 @@ export async function architect({ cwd, paths, apply }: ArchitectOptions): Promis
   const parse = await loadParser(cwd);
   const shown = (file: string) => path.relative(cwd, file).split(path.sep).join("/");
   // Components of the library are updated by "update", so their files must stay as they are.
-  const library = existsSync(path.join(cwd, CONFIG_FILE)) ? `${(await readConfig(cwd)).components}/` : undefined;
+  const isLibrary = existsSync(path.join(cwd, CONFIG_FILE)) ? await libraryFiles(cwd) : () => false;
 
   const read = async (): Promise<Files> => {
-    const all = (await listFiles(cwd, /\.[jt]sx?$/)).map(shown).filter((file) => !library || !file.startsWith(library));
+    const all = (await listFiles(cwd, /\.[jt]sx?$/)).filter((file) => !isLibrary(file)).map(shown);
     return new Map(await Promise.all(all.map(async (file) => [file, await readFile(path.join(cwd, file), "utf8")] as const)));
   };
   const before = await read();
@@ -93,6 +94,14 @@ export async function architect({ cwd, paths, apply }: ArchitectOptions): Promis
     await writeFile(target, crlf.has(file) || (!files.has(file) && crlf.size > files.size / 2) ? text.replaceAll("\n", "\r\n") : text);
   }
   log.info("\nReady. Look through the changes and run the type check before you commit them.");
+}
+
+/** All the folder of components, and in a folder of blocks of its own only ours: people keep their files there too. */
+async function libraryFiles(cwd: string): Promise<(file: string) => boolean> {
+  const config = await readConfig(cwd);
+  const places = placesOf(cwd, config);
+  const ours = new Set(Object.keys(config.versions ?? {}).map((key) => places.target(key)));
+  return (file) => file.startsWith(`${places.components}${path.sep}`) || ours.has(file);
 }
 
 async function choose(steps: Step[], apply: string | undefined): Promise<Step[]> {

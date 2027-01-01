@@ -6,6 +6,7 @@ import { BUILTIN_REGISTRY, readConfig, resolveInside, writeConfig } from "../con
 import { confirm } from "../confirm.ts";
 import { CliError, log } from "../log.ts";
 import { CONFLICT_START, merge, sameLines, similarity } from "../merge.ts";
+import { placesOf } from "../place.ts";
 import { projectFormatter, type Format } from "../prettier.ts";
 import { installedPackages, installPackages, missingPackages } from "../project.ts";
 import { type Files, publishedFiles, publishedVersions, THEME_FILE } from "../published.ts";
@@ -35,9 +36,9 @@ export async function update({ cwd, names, yes }: UpdateOptions): Promise<void> 
   const config = await readConfig(cwd);
   if (config.registry !== BUILTIN_REGISTRY) throw new CliError("update works only with the built-in registry for now");
   const installed = await installedPackages(cwd);
-  const root = resolveInside(cwd, config.components);
+  const places = placesOf(cwd, config);
   const versions = { ...config.versions };
-  const targetOf = (key: string) => (key === THEME_FILE ? resolveInside(cwd, config.theme) : resolveInside(root, key));
+  const targetOf = (key: string) => (key === THEME_FILE ? resolveInside(cwd, config.theme) : places.target(key));
   const shown = (key: string) => path.relative(cwd, targetOf(key)).split(path.sep).join("/");
 
   const newest = Object.values(versions).sort(compareVersions).pop();
@@ -47,8 +48,13 @@ export async function update({ cwd, names, yes }: UpdateOptions): Promise<void> 
 
   // With names, also everything these components need.
   const items = await resolveItems(config, names.length > 0 ? names : (await listItems(config)).map((item) => item.name));
-  const library: Files = new Map(items.flatMap((item) => item.files.map((file) => [file.path, file.content] as const)));
+  const library: Files = new Map(items.flatMap((item) => item.files.map((file) => [file.path, places.text(file.path, file.content)] as const)));
   if (names.length === 0) library.set(THEME_FILE, THEME);
+  const left = [...library.keys()].flatMap((key) => places.leftBehind(key) ?? []);
+  if (left.length > 0) {
+    const folder = (dir: string) => path.relative(cwd, dir).split(path.sep).join("/");
+    log.skip(`${files(left.length)} still in ${folder(path.dirname(left[0] ?? ""))}. Move to ${folder(places.blocks)} and fix the imports to get updates:\n  ${left.map((file) => path.basename(file)).join("\n  ")}`);
+  }
   for (const item of items) {
     if (names.includes(item.name) && !item.files.some((file) => existsSync(targetOf(file.path)))) {
       throw new CliError(`"${item.name}" is not in this project. Add it: npx jasro-ui add ${item.name}`);
@@ -76,7 +82,7 @@ export async function update({ cwd, names, yes }: UpdateOptions): Promise<void> 
       log.skip(`${shown(key)}: conflicts of the last update are still there, resolve them first`);
       continue;
     }
-    const base = await findBase(key, yours, theirs, versions[key]);
+    const base = await findBase((text) => places.text(key, text), key, yours, theirs, versions[key]);
     if (base === undefined) {
       log.skip(`${shown(key)}: does not look like a file from Jasro, left as is`);
       continue;
@@ -133,7 +139,7 @@ export async function update({ cwd, names, yes }: UpdateOptions): Promise<void> 
     const target = targetOf(file.path);
     if (existsSync(target)) continue;
     versions[file.path] = VERSION;
-    changes.push({ key: file.path, target, text: file.content, note: "new, the others need it" });
+    changes.push({ key: file.path, target, text: places.text(file.path, file.content), note: "new, the others need it" });
   }
   const packages = missingPackages(needed, installed);
 
@@ -165,11 +171,17 @@ export async function update({ cwd, names, yes }: UpdateOptions): Promise<void> 
 const files = (count: number) => `${count} ${count === 1 ? "file" : "files"}`;
 
 /** The text the user started from. Undefined: this file did not come from Jasro. */
-async function findBase(key: string, yours: string, current: string, version?: string): Promise<string | undefined> {
+async function findBase(
+  local: (text: string) => string,
+  key: string,
+  yours: string,
+  current: string,
+  version?: string,
+): Promise<string | undefined> {
   if (version === VERSION) return current;
   if (version) {
     const known = (await publishedFiles(version)).get(key);
-    if (known !== undefined) return known;
+    if (known !== undefined) return local(known);
   }
 
   // Added before versions were written down: the closest of all published texts.
@@ -186,7 +198,10 @@ async function findBase(key: string, yours: string, current: string, version?: s
   consider(current);
   for (const published of await publishedVersions()) {
     if (best === yours) break;
-    if (compareVersions(published, VERSION) < 0) consider((await publishedFiles(published)).get(key));
+    if (compareVersions(published, VERSION) < 0) {
+      const text = (await publishedFiles(published)).get(key);
+      consider(text === undefined ? undefined : local(text));
+    }
   }
   return best;
 }

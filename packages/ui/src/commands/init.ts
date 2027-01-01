@@ -91,7 +91,11 @@ async function connect({ cwd, yes, force, registry }: InitOptions): Promise<void
   };
 
   // With --force the components stay, so what is known about them stays too.
-  const versions = existsSync(path.join(cwd, CONFIG_FILE)) ? await readConfig(cwd).then((old) => ({ ...old.versions }), () => ({})) : {};
+  // And so do the settings that init does not ask about.
+  const old = existsSync(path.join(cwd, CONFIG_FILE)) ? await readConfig(cwd).catch(() => undefined) : undefined;
+  const versions = { ...old?.versions };
+  if (old?.blocks !== undefined) config.blocks = old.blocks;
+  if (old?.usage !== undefined) config.usage = old.usage;
 
   await mkdir(componentsDir, { recursive: true });
   if (existsSync(themeFile) && !force) {

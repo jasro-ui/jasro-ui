@@ -20,6 +20,8 @@ In an empty folder `init` creates a project with Vite, React, TypeScript and Tai
 
 `init` creates `jasro.json` (settings) and `jasro.css` (colors and radius), and imports the theme in the CSS file that loads Tailwind. `add` never replaces a file you already have unless you pass `--overwrite`.
 
+Components go to the folder `components` from `jasro.json`, and blocks to `blocks` inside it. To keep blocks somewhere else, add `"blocks": "src/blocks"`: `add` puts them there with the right imports, and `update` finds them. Blocks you already have do not move by themselves.
+
 `update` compares three texts: the version you started from, your file and the new version. Your changes stay, new ones are added. Where both changed the same lines, both are left between conflict marks, like in git. It shows the list and asks before it writes anything. `update button` updates only the button and what it needs.
 
 React only for now. Requires Node 20 or newer, and Tailwind CSS 4.1 in an existing project.
@@ -82,13 +84,17 @@ npx jasro-ui@latest mcp init   # asks which tool you use and connects it
 
 More: https://jasro.vercel.app/docs/mcp
 
+## Usage data
+
+`add` sends the names of the components you asked for and the version of Jasro, so that we know what people use. There is nothing about you or your project in it. The notice is shown once, before anything is sent. To turn it off, write `"usage": false` in `jasro.json` or set the variable `DO_NOT_TRACK=1`. In CI and with your own registry nothing is sent.
+
 ## Adding or changing a component
 
 Components are ordinary files in `components/react`.
 
 - Change one: edit `button.tsx`.
 - Add one: create `tabs.tsx` and add a line to `index.json`: `"tabs": "Several views in one place"`.
-- Add a block: create `blocks/pricing.tsx` and a line in `blocks/index.json`. It imports components as `"../button"` and lands in `components/ui/blocks`.
+- Add a block: create `blocks/pricing.tsx` and a line in `blocks/index.json`. It imports components as `"../button"` and lands in `components/ui/blocks`, or in the folder `blocks` from `jasro.json`.
 
 Then run `pnpm ui:build`. It checks the types and packs every component into `registry/<platform>/<name>.json`, the format the CLI downloads. Never edit `registry` by hand: each build replaces it.
 

@@ -13,6 +13,7 @@ import { snap } from "./commands/snap.ts";
 import { update } from "./commands/update.ts";
 import { preview } from "./commands/preview.ts";
 import { CliError, log } from "./log.ts";
+import { countAdded, tellAboutUsage } from "./usage.ts";
 import { VERSION } from "./version.ts";
 
 const HELP = `jasro - UI components you copy into your project and own
@@ -78,8 +79,9 @@ async function main(): Promise<void> {
       connectOnly: values["connect-only"],
       registry: values.registry,
     });
+    await tellAboutUsage(cwd);
   } else if (command === "add") {
-    await add({ cwd, names, overwrite: values.overwrite });
+    await countAdded(cwd, await add({ cwd, names, overwrite: values.overwrite }));
   } else if (command === "update") {
     await update({ cwd, names, yes: values.yes });
   } else if (command === "doctor") {

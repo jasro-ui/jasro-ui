@@ -3,9 +3,10 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { readConfig, resolveInside } from "../config.ts";
+import { readConfig } from "../config.ts";
 import { listFiles } from "../files.ts";
 import { CliError } from "../log.ts";
+import { placesOf } from "../place.ts";
 import { findTailwindCss, viteConfig } from "../project.ts";
 
 /** Only what is used here: the types of Vite would be a dependency. */
@@ -30,16 +31,17 @@ export interface Story {
 
 /** Components of the project, each with its example if there is one: button.preview.tsx. */
 export async function findStories(cwd: string): Promise<Story[]> {
-  const config = await readConfig(cwd);
-  const root = resolveInside(cwd, config.components);
-  const all = await listFiles(root, /\.[jt]sx$/).catch(() => []);
+  const { components, blocks } = placesOf(cwd, await readConfig(cwd));
+  const lists = await Promise.all([components, blocks].map((folder) => listFiles(folder, /\.[jt]sx$/).catch(() => [])));
+  // One folder can be inside the other.
+  const all = [...new Set(lists.flat())];
   const examples = new Set(all.filter((file) => /\.preview\.\w+$/.test(file)));
   return all
     .filter((file) => !examples.has(file))
     .map((file) => ({
       name: path.basename(file).replace(/\.\w+$/, ""),
       file: [...examples].find((example) => example.replace(/\.preview\.\w+$/, "") === file.replace(/\.\w+$/, "")) ?? file,
-      isBlock: path.dirname(file) !== root,
+      isBlock: path.dirname(file) !== components,
     }));
 }
 
